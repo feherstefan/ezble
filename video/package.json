@@ -1,0 +1,22 @@
+{
+  "name": "ezble-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "voice": "node scripts/tts.mjs",
+    "render:promo": "remotion render EZBLEPromo out/ezble-promo.mp4",
+    "render:dev": "remotion render EZBLEDev out/ezble-dev-demo.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.8",
+    "typescript": "5.8.3"
+  }
+}

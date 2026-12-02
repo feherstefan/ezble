@@ -1,0 +1,1010 @@
+{
+  "voice": "Liam",
+  "scenes": [
+    {
+      "id": "hook",
+      "hash": "elevenlabs-mcp",
+      "text": "Your smart trainer! Your heart-rate strap! Your sensors! On iPhone? The web can't see a single one, because Safari has no Web Bluetooth.",
+      "audio": "vo/promo/hook.mp3",
+      "seconds": 10.16,
+      "words": [
+        {
+          "text": "Your",
+          "start": 0,
+          "end": 0.113
+        },
+        {
+          "text": "smart",
+          "start": 0.133,
+          "end": 0.43
+        },
+        {
+          "text": "trainer!",
+          "start": 0.45,
+          "end": 0.94
+        },
+        {
+          "text": "Your",
+          "start": 0.96,
+          "end": 1.313
+        },
+        {
+          "text": "heart-rate",
+          "start": 1.333,
+          "end": 1.9
+        },
+        {
+          "text": "strap!",
+          "start": 1.92,
+          "end": 2.428
+        },
+        {
+          "text": "Your",
+          "start": 2.448,
+          "end": 2.71
+        },
+        {
+          "text": "sensors!",
+          "start": 2.73,
+          "end": 3.553
+        },
+        {
+          "text": "On",
+          "start": 3.573,
+          "end": 3.911
+        },
+        {
+          "text": "iPhone?",
+          "start": 3.931,
+          "end": 4.78
+        },
+        {
+          "text": "The",
+          "start": 4.8,
+          "end": 5.32
+        },
+        {
+          "text": "web",
+          "start": 5.34,
+          "end": 5.54
+        },
+        {
+          "text": "can't",
+          "start": 5.56,
+          "end": 5.82
+        },
+        {
+          "text": "see",
+          "start": 5.84,
+          "end": 6.140000000000001
+        },
+        {
+          "text": "a",
+          "start": 6.16,
+          "end": 6.277
+        },
+        {
+          "text": "single",
+          "start": 6.297,
+          "end": 6.760000000000001
+        },
+        {
+          "text": "one,",
+          "start": 6.78,
+          "end": 7.37
+        },
+        {
+          "text": "because",
+          "start": 7.39,
+          "end": 7.671
+        },
+        {
+          "text": "Safari",
+          "start": 7.691,
+          "end": 8.3
+        },
+        {
+          "text": "has",
+          "start": 8.32,
+          "end": 8.647
+        },
+        {
+          "text": "no",
+          "start": 8.667,
+          "end": 8.96
+        },
+        {
+          "text": "Web",
+          "start": 8.98,
+          "end": 9.332
+        },
+        {
+          "text": "Bluetooth.",
+          "start": 9.352,
+          "end": 10.16
+        }
+      ]
+    },
+    {
+      "id": "intro",
+      "hash": "elevenlabs-mcp",
+      "text": "EZ BLE fixes that! It's a Web Bluetooth browser for iPhone and iPad.",
+      "audio": "vo/promo/intro.mp3",
+      "seconds": 5.92,
+      "words": [
+        {
+          "text": "EZ",
+          "start": 0,
+          "end": 0.45999999999999996
+        },
+        {
+          "text": "BLE",
+          "start": 0.48,
+          "end": 1.273
+        },
+        {
+          "text": "fixes",
+          "start": 1.293,
+          "end": 1.804
+        },
+        {
+          "text": "that!",
+          "start": 1.824,
+          "end": 2.38
+        },
+        {
+          "text": "It's",
+          "start": 2.4,
+          "end": 2.76
+        },
+        {
+          "text": "a",
+          "start": 2.78,
+          "end": 2.84
+        },
+        {
+          "text": "Web",
+          "start": 2.86,
+          "end": 3.076
+        },
+        {
+          "text": "Bluetooth",
+          "start": 3.096,
+          "end": 3.63
+        },
+        {
+          "text": "browser",
+          "start": 3.65,
+          "end": 4.04
+        },
+        {
+          "text": "for",
+          "start": 4.06,
+          "end": 4.277
+        },
+        {
+          "text": "iPhone",
+          "start": 4.297,
+          "end": 4.66
+        },
+        {
+          "text": "and",
+          "start": 4.68,
+          "end": 4.876
+        },
+        {
+          "text": "iPad.",
+          "start": 4.896,
+          "end": 5.92
+        }
+      ]
+    },
+    {
+      "id": "chrome",
+      "hash": "elevenlabs-mcp",
+      "text": "Open any site built for Chrome's Web Bluetooth, and it just works! Same API. Same errors. Zero changes.",
+      "audio": "vo/promo/chrome.mp3",
+      "seconds": 7.6,
+      "words": [
+        {
+          "text": "Open",
+          "start": 0,
+          "end": 0.27999999999999997
+        },
+        {
+          "text": "any",
+          "start": 0.3,
+          "end": 0.524
+        },
+        {
+          "text": "site",
+          "start": 0.544,
+          "end": 0.82
+        },
+        {
+          "text": "built",
+          "start": 0.84,
+          "end": 1.04
+        },
+        {
+          "text": "for",
+          "start": 1.06,
+          "end": 1.146
+        },
+        {
+          "text": "Chrome's",
+          "start": 1.166,
+          "end": 1.56
+        },
+        {
+          "text": "Web",
+          "start": 1.58,
+          "end": 1.788
+        },
+        {
+          "text": "Bluetooth,",
+          "start": 1.808,
+          "end": 2.32
+        },
+        {
+          "text": "and",
+          "start": 2.34,
+          "end": 2.407
+        },
+        {
+          "text": "it",
+          "start": 2.427,
+          "end": 2.492
+        },
+        {
+          "text": "just",
+          "start": 2.512,
+          "end": 2.7
+        },
+        {
+          "text": "works!",
+          "start": 2.72,
+          "end": 3.308
+        },
+        {
+          "text": "Same",
+          "start": 3.328,
+          "end": 3.86
+        },
+        {
+          "text": "API.",
+          "start": 3.88,
+          "end": 4.572
+        },
+        {
+          "text": "Same",
+          "start": 4.592,
+          "end": 5.1000000000000005
+        },
+        {
+          "text": "errors.",
+          "start": 5.12,
+          "end": 5.804
+        },
+        {
+          "text": "Zero",
+          "start": 5.824,
+          "end": 6.460000000000001
+        },
+        {
+          "text": "changes.",
+          "start": 6.48,
+          "end": 7.6
+        }
+      ]
+    },
+    {
+      "id": "pair",
+      "hash": "elevenlabs-mcp",
+      "text": "Pick your device once, with one tap. Red is live, blue is saved, and the signal is big enough to read from the bars!",
+      "audio": "vo/promo/pair.mp3",
+      "seconds": 7.04,
+      "words": [
+        {
+          "text": "Pick",
+          "start": 0,
+          "end": 0.156
+        },
+        {
+          "text": "your",
+          "start": 0.176,
+          "end": 0.27699999999999997
+        },
+        {
+          "text": "device",
+          "start": 0.297,
+          "end": 0.6839999999999999
+        },
+        {
+          "text": "once,",
+          "start": 0.704,
+          "end": 1.132
+        },
+        {
+          "text": "with",
+          "start": 1.152,
+          "end": 1.32
+        },
+        {
+          "text": "one",
+          "start": 1.34,
+          "end": 1.6
+        },
+        {
+          "text": "tap.",
+          "start": 1.62,
+          "end": 2.14
+        },
+        {
+          "text": "Red",
+          "start": 2.16,
+          "end": 2.647
+        },
+        {
+          "text": "is",
+          "start": 2.667,
+          "end": 2.78
+        },
+        {
+          "text": "live,",
+          "start": 2.8,
+          "end": 3.388
+        },
+        {
+          "text": "blue",
+          "start": 3.408,
+          "end": 3.633
+        },
+        {
+          "text": "is",
+          "start": 3.653,
+          "end": 3.82
+        },
+        {
+          "text": "saved,",
+          "start": 3.84,
+          "end": 4.48
+        },
+        {
+          "text": "and",
+          "start": 4.5,
+          "end": 4.5600000000000005
+        },
+        {
+          "text": "the",
+          "start": 4.58,
+          "end": 4.6770000000000005
+        },
+        {
+          "text": "signal",
+          "start": 4.697,
+          "end": 5.047000000000001
+        },
+        {
+          "text": "is",
+          "start": 5.067,
+          "end": 5.16
+        },
+        {
+          "text": "big",
+          "start": 5.18,
+          "end": 5.3740000000000006
+        },
+        {
+          "text": "enough",
+          "start": 5.394,
+          "end": 5.633
+        },
+        {
+          "text": "to",
+          "start": 5.653,
+          "end": 5.804
+        },
+        {
+          "text": "read",
+          "start": 5.824,
+          "end": 6.0920000000000005
+        },
+        {
+          "text": "from",
+          "start": 6.112,
+          "end": 6.260000000000001
+        },
+        {
+          "text": "the",
+          "start": 6.28,
+          "end": 6.476000000000001
+        },
+        {
+          "text": "bars!",
+          "start": 6.496,
+          "end": 7.04
+        }
+      ]
+    },
+    {
+      "id": "reconnect",
+      "hash": "elevenlabs-mcp",
+      "text": "And next time? Nothing to tap! Your devices reconnect on their own, every time you open the app.",
+      "audio": "vo/promo/reconnect.mp3",
+      "seconds": 6,
+      "words": [
+        {
+          "text": "And",
+          "start": 0,
+          "end": 0.188
+        },
+        {
+          "text": "next",
+          "start": 0.208,
+          "end": 0.444
+        },
+        {
+          "text": "time?",
+          "start": 0.464,
+          "end": 0.87
+        },
+        {
+          "text": "Nothing",
+          "start": 0.89,
+          "end": 1.527
+        },
+        {
+          "text": "to",
+          "start": 1.547,
+          "end": 1.7
+        },
+        {
+          "text": "tap!",
+          "start": 1.72,
+          "end": 2.204
+        },
+        {
+          "text": "Your",
+          "start": 2.224,
+          "end": 2.52
+        },
+        {
+          "text": "devices",
+          "start": 2.54,
+          "end": 2.996
+        },
+        {
+          "text": "reconnect",
+          "start": 3.016,
+          "end": 3.553
+        },
+        {
+          "text": "on",
+          "start": 3.573,
+          "end": 3.687
+        },
+        {
+          "text": "their",
+          "start": 3.707,
+          "end": 3.9
+        },
+        {
+          "text": "own,",
+          "start": 3.92,
+          "end": 4.353000000000001
+        },
+        {
+          "text": "every",
+          "start": 4.373,
+          "end": 4.7
+        },
+        {
+          "text": "time",
+          "start": 4.72,
+          "end": 5.0600000000000005
+        },
+        {
+          "text": "you",
+          "start": 5.08,
+          "end": 5.244000000000001
+        },
+        {
+          "text": "open",
+          "start": 5.264,
+          "end": 5.5200000000000005
+        },
+        {
+          "text": "the",
+          "start": 5.54,
+          "end": 5.66
+        },
+        {
+          "text": "app.",
+          "start": 5.68,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "id": "appmode",
+      "hash": "elevenlabs-mcp",
+      "text": "Riding suffer.online? You get a full-screen app mode. No browser chrome, and no stray swipes in the middle of an interval!",
+      "audio": "vo/promo/appmode.mp3",
+      "seconds": 7.68,
+      "words": [
+        {
+          "text": "Riding",
+          "start": 0,
+          "end": 0.357
+        },
+        {
+          "text": "suffer.online?",
+          "start": 0.377,
+          "end": 1.7
+        },
+        {
+          "text": "You",
+          "start": 1.72,
+          "end": 2.1
+        },
+        {
+          "text": "get",
+          "start": 2.12,
+          "end": 2.3
+        },
+        {
+          "text": "a",
+          "start": 2.32,
+          "end": 2.428
+        },
+        {
+          "text": "full-screen",
+          "start": 2.448,
+          "end": 3.1
+        },
+        {
+          "text": "app",
+          "start": 3.12,
+          "end": 3.42
+        },
+        {
+          "text": "mode.",
+          "start": 3.44,
+          "end": 3.953
+        },
+        {
+          "text": "No",
+          "start": 3.973,
+          "end": 4.28
+        },
+        {
+          "text": "browser",
+          "start": 4.3,
+          "end": 4.769
+        },
+        {
+          "text": "chrome,",
+          "start": 4.789,
+          "end": 5.28
+        },
+        {
+          "text": "and",
+          "start": 5.3,
+          "end": 5.447
+        },
+        {
+          "text": "no",
+          "start": 5.467,
+          "end": 5.713
+        },
+        {
+          "text": "stray",
+          "start": 5.733,
+          "end": 6.0600000000000005
+        },
+        {
+          "text": "swipes",
+          "start": 6.08,
+          "end": 6.513000000000001
+        },
+        {
+          "text": "in",
+          "start": 6.533,
+          "end": 6.640000000000001
+        },
+        {
+          "text": "the",
+          "start": 6.66,
+          "end": 6.723000000000001
+        },
+        {
+          "text": "middle",
+          "start": 6.743,
+          "end": 6.913
+        },
+        {
+          "text": "of",
+          "start": 6.933,
+          "end": 7.047000000000001
+        },
+        {
+          "text": "an",
+          "start": 7.067,
+          "end": 7.144
+        },
+        {
+          "text": "interval!",
+          "start": 7.164,
+          "end": 7.68
+        }
+      ]
+    },
+    {
+      "id": "erg",
+      "hash": "elevenlabs-mcp",
+      "text": "Your trainer gets full ERG control, Decathlon Van Rysel included, with power targets locked in under a fifth of a second!",
+      "audio": "vo/promo/erg.mp3",
+      "seconds": 8,
+      "words": [
+        {
+          "text": "Your",
+          "start": 0,
+          "end": 0.26999999999999996
+        },
+        {
+          "text": "trainer",
+          "start": 0.29,
+          "end": 0.6839999999999999
+        },
+        {
+          "text": "gets",
+          "start": 0.704,
+          "end": 1.02
+        },
+        {
+          "text": "full",
+          "start": 1.04,
+          "end": 1.5
+        },
+        {
+          "text": "ERG",
+          "start": 1.52,
+          "end": 2.21
+        },
+        {
+          "text": "control,",
+          "start": 2.23,
+          "end": 3.14
+        },
+        {
+          "text": "Decathlon",
+          "start": 3.16,
+          "end": 3.72
+        },
+        {
+          "text": "Van",
+          "start": 3.74,
+          "end": 3.94
+        },
+        {
+          "text": "Rysel",
+          "start": 3.96,
+          "end": 4.353000000000001
+        },
+        {
+          "text": "included,",
+          "start": 4.373,
+          "end": 5.132000000000001
+        },
+        {
+          "text": "with",
+          "start": 5.152,
+          "end": 5.313000000000001
+        },
+        {
+          "text": "power",
+          "start": 5.333,
+          "end": 5.630000000000001
+        },
+        {
+          "text": "targets",
+          "start": 5.65,
+          "end": 6.037000000000001
+        },
+        {
+          "text": "locked",
+          "start": 6.057,
+          "end": 6.433000000000001
+        },
+        {
+          "text": "in",
+          "start": 6.453,
+          "end": 6.593000000000001
+        },
+        {
+          "text": "under",
+          "start": 6.613,
+          "end": 6.9
+        },
+        {
+          "text": "a",
+          "start": 6.92,
+          "end": 7.007000000000001
+        },
+        {
+          "text": "fifth",
+          "start": 7.027,
+          "end": 7.367
+        },
+        {
+          "text": "of",
+          "start": 7.387,
+          "end": 7.460000000000001
+        },
+        {
+          "text": "a",
+          "start": 7.48,
+          "end": 7.557
+        },
+        {
+          "text": "second!",
+          "start": 7.577,
+          "end": 8
+        }
+      ]
+    },
+    {
+      "id": "pip",
+      "hash": "elevenlabs-mcp",
+      "text": "Need to leave the app mid-ride? A picture-in-picture card keeps your power, cadence and heart rate right there!",
+      "audio": "vo/promo/pip.mp3",
+      "seconds": 6.32,
+      "words": [
+        {
+          "text": "Need",
+          "start": 0,
+          "end": 0.087
+        },
+        {
+          "text": "to",
+          "start": 0.107,
+          "end": 0.18000000000000002
+        },
+        {
+          "text": "leave",
+          "start": 0.2,
+          "end": 0.39999999999999997
+        },
+        {
+          "text": "the",
+          "start": 0.42,
+          "end": 0.52
+        },
+        {
+          "text": "app",
+          "start": 0.54,
+          "end": 0.74
+        },
+        {
+          "text": "mid-ride?",
+          "start": 0.76,
+          "end": 1.58
+        },
+        {
+          "text": "A",
+          "start": 1.6,
+          "end": 1.8599999999999999
+        },
+        {
+          "text": "picture-in-picture",
+          "start": 1.88,
+          "end": 2.7
+        },
+        {
+          "text": "card",
+          "start": 2.72,
+          "end": 3.06
+        },
+        {
+          "text": "keeps",
+          "start": 3.08,
+          "end": 3.292
+        },
+        {
+          "text": "your",
+          "start": 3.312,
+          "end": 3.473
+        },
+        {
+          "text": "power,",
+          "start": 3.493,
+          "end": 4.04
+        },
+        {
+          "text": "cadence",
+          "start": 4.06,
+          "end": 4.5200000000000005
+        },
+        {
+          "text": "and",
+          "start": 4.54,
+          "end": 4.753
+        },
+        {
+          "text": "heart",
+          "start": 4.773,
+          "end": 5.0840000000000005
+        },
+        {
+          "text": "rate",
+          "start": 5.104,
+          "end": 5.420000000000001
+        },
+        {
+          "text": "right",
+          "start": 5.44,
+          "end": 5.873
+        },
+        {
+          "text": "there!",
+          "start": 5.893,
+          "end": 6.32
+        }
+      ]
+    },
+    {
+      "id": "scanner",
+      "hash": "elevenlabs-mcp",
+      "text": "And when you want to look under the hood, the built-in Scanner reads, writes and listens to any device.",
+      "audio": "vo/promo/scanner.mp3",
+      "seconds": 5.68,
+      "words": [
+        {
+          "text": "And",
+          "start": 0,
+          "end": 0.23600000000000002
+        },
+        {
+          "text": "when",
+          "start": 0.256,
+          "end": 0.33999999999999997
+        },
+        {
+          "text": "you",
+          "start": 0.36,
+          "end": 0.476
+        },
+        {
+          "text": "want",
+          "start": 0.496,
+          "end": 0.567
+        },
+        {
+          "text": "to",
+          "start": 0.587,
+          "end": 0.652
+        },
+        {
+          "text": "look",
+          "start": 0.672,
+          "end": 0.82
+        },
+        {
+          "text": "under",
+          "start": 0.84,
+          "end": 1.04
+        },
+        {
+          "text": "the",
+          "start": 1.06,
+          "end": 1.164
+        },
+        {
+          "text": "hood,",
+          "start": 1.184,
+          "end": 1.76
+        },
+        {
+          "text": "the",
+          "start": 1.78,
+          "end": 1.873
+        },
+        {
+          "text": "built-in",
+          "start": 1.893,
+          "end": 2.37
+        },
+        {
+          "text": "Scanner",
+          "start": 2.39,
+          "end": 2.94
+        },
+        {
+          "text": "reads,",
+          "start": 2.96,
+          "end": 3.557
+        },
+        {
+          "text": "writes",
+          "start": 3.577,
+          "end": 3.94
+        },
+        {
+          "text": "and",
+          "start": 3.96,
+          "end": 4.130000000000001
+        },
+        {
+          "text": "listens",
+          "start": 4.15,
+          "end": 4.647
+        },
+        {
+          "text": "to",
+          "start": 4.667,
+          "end": 4.760000000000001
+        },
+        {
+          "text": "any",
+          "start": 4.78,
+          "end": 5.0200000000000005
+        },
+        {
+          "text": "device.",
+          "start": 5.04,
+          "end": 5.68
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "hash": "elevenlabs-mcp",
+      "text": "EZ BLE! Web Bluetooth on iPhone, done right.",
+      "audio": "vo/promo/outro.mp3",
+      "seconds": 4.32,
+      "words": [
+        {
+          "text": "EZ",
+          "start": 0,
+          "end": 0.45999999999999996
+        },
+        {
+          "text": "BLE!",
+          "start": 0.48,
+          "end": 1.48
+        },
+        {
+          "text": "Web",
+          "start": 1.5,
+          "end": 1.956
+        },
+        {
+          "text": "Bluetooth",
+          "start": 1.976,
+          "end": 2.54
+        },
+        {
+          "text": "on",
+          "start": 2.56,
+          "end": 2.769
+        },
+        {
+          "text": "iPhone,",
+          "start": 2.789,
+          "end": 3.628
+        },
+        {
+          "text": "done",
+          "start": 3.648,
+          "end": 3.8729999999999998
+        },
+        {
+          "text": "right.",
+          "start": 3.893,
+          "end": 4.32
+        }
+      ]
+    }
+  ]
+}

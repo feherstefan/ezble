@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- WEB-04: one window, so suffer.online never runs twice (also on iPad). -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<!-- FS-07: launch screen in suffer.online's theme colour, following light/dark mode. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
+	<!-- Phase 4: https sign-in callbacks (ASWebAuthenticationSession) need the paid developer account,
+	     the webcredentials:suffer.online associated domain, and EZ BLE in suffer.online's AASA file.
+	     Until then, Google/Strava sign-in runs inside app mode. -->
+	<key>EZBLEHTTPSCallbacks</key>
+	<false/>
+	<!-- WEB-08: "Save Image" from the share sheet. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>EZ BLE saves images you choose to share, like workout cards, to your photo library.</string>
+	<!-- RUN-05 / APP-02: the only background mode. Keeps trainer and strap links up during short trips out
+	     of the app (Control Center, a notification, another app). JavaScript still pauses in the background. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+		<!-- Ride PiP only: automatic picture-in-picture needs it. Never plays sound in the background. -->
+		<string>audio</string>
+	</array>
+	<!-- WEB-12: suffer.online's Import accepts .zwo, .erg, .mrc and .fit. Without these declarations iOS
+	     doesn't know the extensions and greys the files out in the picker. -->
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>online.ezble.zwo</string>
+			<key>UTTypeDescription</key>
+			<string>Zwift workout</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.xml</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>zwo</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>online.ezble.erg</string>
+			<key>UTTypeDescription</key>
+			<string>ERG workout</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>erg</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>online.ezble.mrc</string>
+			<key>UTTypeDescription</key>
+			<string>MRC workout</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.plain-text</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>mrc</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>online.ezble.fit</string>
+			<key>UTTypeDescription</key>
+			<string>FIT activity</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>fit</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

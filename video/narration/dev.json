@@ -1,0 +1,16 @@
+{
+  "voice": "XrExE9yKIg1WjnnlVkGX",
+  "voiceName": "Matilda",
+  "scenes": [
+    { "id": "problem", "text": "You built a Web Bluetooth app. It runs in Chrome on Android, Mac and Windows. Then someone opens it on an iPhone, and navigator dot bluetooth is undefined." },
+    { "id": "what", "text": "EZ BLE is an iOS browser that closes that gap. Before your page's first script runs, it injects navigator dot bluetooth, and bridges every call to Core Bluetooth on its own queue." },
+    { "id": "request", "text": "So the code you already ship keeps working. Call request device with your filters, and a native chooser slides up over the page. The user taps once, and your promise resolves with a Bluetooth device." },
+    { "id": "gatt", "text": "From there it's the GATT API you know. Connect, get the primary service, get the characteristic, start notifications, and listen for characteristic value changed. Writes work with or without a response." },
+    { "id": "errors", "text": "EZ BLE matches Chrome's behaviour, errors included. If the user cancels the chooser, you get the same Not Found Error, with the same message shape, so your existing error handling just works." },
+    { "id": "grants", "text": "Permissions are per site. Get devices returns only the devices granted to your origin, with ids that stay stable across launches. Watch advertisements, forget, and get availability are all there too." },
+    { "id": "log", "text": "When something goes wrong with real hardware, look at window dot EZ BLE. On log streams the native Bluetooth log to your page, with real Core Bluetooth error codes and timings, including the backlog from before you subscribed." },
+    { "id": "detect", "text": "Need to know you're inside EZ BLE? Check for the EZ BLE token in the user agent, or await EZ BLE dot ready for the app and bridge versions." },
+    { "id": "scanner", "text": "And for checking a device without any web code at all, the Scanner tab is a native inspector. Scan, connect, read, write and subscribe to any characteristic." },
+    { "id": "outro", "text": "Write it once for Chrome. Run it on iPhone with EZ BLE." }
+  ]
+}

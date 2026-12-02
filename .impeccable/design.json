@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-18T11:44:32.178402+00:00",
+  "title": "Design System: EZ BLE",
+  "extensions": {
+    "colorMeta": {
+      "cote-dazur": {
+        "role": "primary",
+        "displayName": "Côte d'Azur",
+        "canonical": "#8FCBE8",
+        "purpose": "Area band: pairing sheet, Scanner, app-mode overlays. Same in both appearances.",
+        "tonalRamp": [
+          "#182B35",
+          "#244E63",
+          "#2A7397",
+          "#2C9AD0",
+          "#61AFD4",
+          "#96C4DA",
+          "#C5DBE6",
+          "#EEF4F6"
+        ]
+      },
+      "band-ink": {
+        "role": "primary",
+        "displayName": "Band Ink",
+        "canonical": "#121316",
+        "purpose": "Ink on côte d'azur in both appearances; the browser band.",
+        "tonalRamp": [
+          "#242528",
+          "#3F4148",
+          "#585C69",
+          "#71778A",
+          "#9296A4",
+          "#B3B5BD",
+          "#D3D4D8",
+          "#F2F2F3"
+        ]
+      },
+      "sprinter-red": {
+        "role": "secondary",
+        "displayName": "Sprinter's Red",
+        "canonical": "#D6262E",
+        "purpose": "Live state line, light appearance.",
+        "tonalRamp": [
+          "#361718",
+          "#652225",
+          "#9A272C",
+          "#D5272F",
+          "#D85E63",
+          "#DC9497",
+          "#E7C4C5",
+          "#F6EEEF"
+        ]
+      },
+      "sprinter-red-dark": {
+        "role": "secondary",
+        "displayName": "Sprinter's Red (dark)",
+        "canonical": "#FF5A5F",
+        "purpose": "Live state line, dark appearance.",
+        "tonalRamp": [
+          "#3C1011",
+          "#741316",
+          "#B30E13",
+          "#FA0109",
+          "#F24449",
+          "#EC8487",
+          "#EEBCBE",
+          "#F8ECED"
+        ]
+      },
+      "stayer-blue": {
+        "role": "secondary",
+        "displayName": "Stayer's Blue",
+        "canonical": "#1B4FB3",
+        "purpose": "Saved state line and interactive tint, light appearance.",
+        "tonalRamp": [
+          "#162137",
+          "#203867",
+          "#244D9D",
+          "#2261DA",
+          "#5A86DB",
+          "#91ACDE",
+          "#C3CFE8",
+          "#EEF1F7"
+        ]
+      },
+      "stayer-blue-dark": {
+        "role": "secondary",
+        "displayName": "Stayer's Blue (dark)",
+        "canonical": "#7FA2F5",
+        "purpose": "Saved state line and interactive tint, dark appearance.",
+        "tonalRamp": [
+          "#131F39",
+          "#1A336D",
+          "#1A44A7",
+          "#1352E8",
+          "#507CE5",
+          "#8BA6E5",
+          "#C0CCEA",
+          "#EDF0F7"
+        ]
+      },
+      "measurement-ink": {
+        "role": "secondary",
+        "displayName": "Measurement Ink",
+        "canonical": "#121316",
+        "purpose": "Available line; 1 pt at 45% out of reach. Light appearance.",
+        "tonalRamp": [
+          "#242528",
+          "#3F4148",
+          "#585C69",
+          "#71778A",
+          "#9296A4",
+          "#B3B5BD",
+          "#D3D4D8",
+          "#F2F2F3"
+        ]
+      },
+      "measurement-ink-dark": {
+        "role": "secondary",
+        "displayName": "Measurement Ink (dark)",
+        "canonical": "#E9E7E0",
+        "purpose": "Available line, dark appearance.",
+        "tonalRamp": [
+          "#2A2822",
+          "#4C483B",
+          "#6F6853",
+          "#938969",
+          "#AAA38C",
+          "#C1BDAF",
+          "#D9D7D1",
+          "#F3F3F1"
+        ]
+      },
+      "arena-ground": {
+        "role": "neutral",
+        "displayName": "Arena Ground",
+        "canonical": "#F7F6F2",
+        "purpose": "Floor behind lists, light.",
+        "tonalRamp": [
+          "#2C2921",
+          "#4F4A38",
+          "#746C4D",
+          "#9B8F60",
+          "#B0A786",
+          "#C4BFAC",
+          "#DBD9CF",
+          "#F4F3F1"
+        ]
+      },
+      "arena-ground-dark": {
+        "role": "neutral",
+        "displayName": "Arena Ground (dark)",
+        "canonical": "#121316",
+        "purpose": "Floor behind lists, dark.",
+        "tonalRamp": [
+          "#242528",
+          "#3F4148",
+          "#585C69",
+          "#71778A",
+          "#9296A4",
+          "#B3B5BD",
+          "#D3D4D8",
+          "#F2F2F3"
+        ]
+      },
+      "lane-white": {
+        "role": "neutral",
+        "displayName": "Lane",
+        "canonical": "#FFFFFF",
+        "purpose": "Lane surface, light.",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7E7E7E",
+          "#9B9B9B",
+          "#B8B8B8",
+          "#D5D5D5",
+          "#F2F2F2"
+        ]
+      },
+      "lane-dark": {
+        "role": "neutral",
+        "displayName": "Lane (dark)",
+        "canonical": "#1C1D21",
+        "purpose": "Lane surface, dark.",
+        "tonalRamp": [
+          "#242528",
+          "#3F4147",
+          "#5A5C67",
+          "#737888",
+          "#9497A2",
+          "#B4B5BC",
+          "#D3D4D7",
+          "#F2F2F3"
+        ]
+      },
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#F6F3EC",
+        "purpose": "suffer.online theme: launch and app-mode frame, light.",
+        "tonalRamp": [
+          "#2E291E",
+          "#554A32",
+          "#7E6C43",
+          "#AA8F51",
+          "#BAA77C",
+          "#CBBFA5",
+          "#DED9CC",
+          "#F4F3F0"
+        ]
+      },
+      "espresso": {
+        "role": "neutral",
+        "displayName": "Espresso",
+        "canonical": "#181715",
+        "purpose": "suffer.online theme: launch and app-mode frame, dark.",
+        "tonalRamp": [
+          "#282725",
+          "#474440",
+          "#66625B",
+          "#868075",
+          "#A19D95",
+          "#BBB9B4",
+          "#D7D6D3",
+          "#F3F2F2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "lap-board-numeral": {
+        "displayName": "Lap-board numeral",
+        "purpose": "Signal strength (true minus sign, tabular) and LIVE; SwiftUI .system(.title2, weight: .black).width(.expanded).monospacedDigit(). Dims to 45% below −80 dBm."
+      },
+      "lap-board-title": {
+        "displayName": "Lap-board title",
+        "purpose": "Pairing sheet band title; title2, up to 2 lines, min scale 0.8."
+      },
+      "lap-board-bar": {
+        "displayName": "Lap-board bar",
+        "purpose": "Scanner navigation-bar titles in band ink (headline style)."
+      },
+      "lap-board-label": {
+        "displayName": "Lap-board label",
+        "purpose": "Sign-in bar label and the tips header (subheadline style)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Device name in a lane; browser band controls."
+      },
+      "footnote": {
+        "displayName": "Footnote",
+        "purpose": "State word plus proof, Scanner detail line, band subtitle."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Lane legend (caption, medium)."
+      },
+      "unit": {
+        "displayName": "Unit",
+        "purpose": "dBm under a numeral; log kind words."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "UUIDs, hex payloads, manufacturer data; selectable."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "exit-fade",
+        "value": "ease-out 0.6s after 4s, to 40% opacity",
+        "purpose": "The app-mode exit disc steps back after appearing."
+      },
+      {
+        "name": "mode-switch",
+        "value": "easeInOut 0.25s",
+        "purpose": "Switching between app mode and the browser."
+      },
+      {
+        "name": "tips-reveal",
+        "value": "default animation after 5s",
+        "purpose": "Pairing tips appear when no devices are found."
+      }
+    ],
+    "lineWeights": [
+      {
+        "name": "state-line",
+        "value": "4pt"
+      },
+      {
+        "name": "out-of-reach-line",
+        "value": "1pt at 45% opacity"
+      }
+    ],
+    "appearances": {
+      "note": "State, ground and lane colours have light/dark pairs (the -dark tokens). Côte d'azur, band ink and the legend swatches on côte d'azur are fixed in both appearances. AccentColor asset = stayer-blue / stayer-blue-dark. LaunchBackground asset = warm-paper / espresso."
+    }
+  },
+  "components": [
+    {
+      "name": "Device Lane",
+      "kind": "custom",
+      "refersTo": "lane-available",
+      "description": "One device per lane; the 4 pt line under it states live, saved or available, a 1 pt line out of reach.",
+      "html": "<div class=\"ds-floor\"><button class=\"ds-lane ds-lane-live\"><span class=\"ds-lane-icon\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"#D6262E\"><path d=\"M12 21s-7-4.4-9.5-9C.7 8.4 3 4 7 4c2 0 3.5 1 5 3 1.5-2 3-3 5-3 4 0 6.3 4.4 4.5 8-2.5 4.6-9.5 9-9.5 9z\"/></svg></span><span class=\"ds-lane-text\"><div class=\"ds-lane-name\">fenix 7</div><div class=\"ds-lane-state\"><b style=\"color:#D6262E\">Connected to this iPhone</b> · heart rate</div></span><span class=\"ds-lap\"><div class=\"ds-lap-v\" style=\"color:#D6262E\">LIVE</div></span></button><button class=\"ds-lane ds-lane-saved\"><span class=\"ds-lane-icon\"><svg width=\"22\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1B4FB3\" stroke-width=\"2\"><circle cx=\"5.5\" cy=\"16\" r=\"4\"/><circle cx=\"18.5\" cy=\"16\" r=\"4\"/><path d=\"M5.5 16 9 8h6l3.5 8M9 8l3 8 3-8\"/></svg></span><span class=\"ds-lane-text\"><div class=\"ds-lane-name\">VANRYSEL-HT-f695</div><div class=\"ds-lane-state\"><b style=\"color:#1B4FB3\">Last used</b> · trainer</div></span><span class=\"ds-lap\"><div class=\"ds-lap-v\">−58</div><div class=\"ds-lap-u\">dBm</div></span></button><button class=\"ds-lane ds-lane-faint\"><span class=\"ds-lane-icon\"><svg width=\"22\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"rgba(60,60,67,.6)\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"rgba(60,60,67,.6)\"/><path d=\"M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14\"/></svg></span><span class=\"ds-lane-text\"><div class=\"ds-lane-name\" style=\"color:rgba(60,60,67,.6)\">Unknown device</div><div class=\"ds-lane-state\"><b>Available</b> · device</div></span><span class=\"ds-lap\"><div class=\"ds-lap-v\" style=\"opacity:.45\">−84</div><div class=\"ds-lap-u\">dBm</div></span></button></div>",
+      "css": ".ds-floor{background:#F7F6F2;padding:8px 0;font-family:-apple-system,'SF Pro',system-ui,sans-serif;}.ds-lane{display:flex;align-items:center;gap:14px;min-height:64px;padding:14px 20px;background:#FFFFFF;margin-bottom:8px;border:0;width:100%;text-align:left;cursor:pointer;color:#121316;font-family:-apple-system,'SF Pro',system-ui,sans-serif;}.ds-lane:focus-visible{outline:2px solid #1B4FB3;outline-offset:-2px}.ds-lane:active{background:#EFEEE9}.ds-lane-live{box-shadow:inset 0 -4px 0 #D6262E}.ds-lane-saved{box-shadow:inset 0 -4px 0 #1B4FB3}.ds-lane-available{box-shadow:inset 0 -4px 0 #121316}.ds-lane-faint{box-shadow:inset 0 -1px 0 rgba(18,19,22,.45)}.ds-lane-icon{width:30px;display:flex;justify-content:center}.ds-lane-text{flex:1}.ds-lane-name{font-size:17px;font-weight:600}.ds-lane-state{font-size:13px;color:rgba(60,60,67,.6)}.ds-lane-state b{font-weight:600}.ds-lap{text-align:right}.ds-lap-v{font-family:-apple-system,'SF Pro Expanded','SF Pro',system-ui,sans-serif;font-stretch:expanded;font-weight:900;font-size:22px;font-variant-numeric:tabular-nums;line-height:1}.ds-lap-u{font-size:11px;font-weight:600;color:rgba(60,60,67,.6)}"
+    },
+    {
+      "name": "Track Band",
+      "kind": "card",
+      "refersTo": "track-band",
+      "description": "Full-strength côte d'azur title band of the pairing sheet.",
+      "html": "<div class=\"ds-band\"><div class=\"ds-band-t\">Pair with suffer.online</div><div class=\"ds-band-s\">Only devices that match what suffer.online asked for are listed.</div></div>",
+      "css": ".ds-band{background:#8FCBE8;color:#121316;padding:4px 20px 16px;font-family:-apple-system,'SF Pro',system-ui,sans-serif;}.ds-band-t{font-family:-apple-system,'SF Pro Expanded','SF Pro',system-ui,sans-serif;font-stretch:expanded;font-weight:900;font-size:22px;line-height:1.27;margin-bottom:6px}.ds-band-s{font-size:13px;color:rgba(18,19,22,.72)}"
+    },
+    {
+      "name": "Lane Legend",
+      "kind": "custom",
+      "refersTo": "lane-legend",
+      "description": "The key to the lines on a côte d'azur strip closing every device list.",
+      "html": "<div class=\"ds-legend\"><span><i style=\"background:#D6262E\"></i>Live</span><span><i style=\"background:#1B4FB3\"></i>Saved</span><span><i style=\"background:#121316\"></i>Available</span><span><i style=\"background:#121316;height:1px\"></i>Out of reach</span></div>",
+      "css": ".ds-legend{display:flex;flex-wrap:wrap;gap:14px;background:#8FCBE8;padding:14px 24px 10px;font-size:12px;font-weight:500;color:rgba(18,19,22,.8);font-family:-apple-system,'SF Pro',system-ui,sans-serif;}.ds-legend span{display:flex;align-items:center;gap:6px}.ds-legend i{display:inline-block;width:18px;height:4px}"
+    },
+    {
+      "name": "Browser Band",
+      "kind": "nav",
+      "refersTo": "browser-band",
+      "description": "Measurement-ink toolbar with white controls and a white address field.",
+      "html": "<div class=\"ds-bb\"><button class=\"ds-bb-b\" aria-label=\"Back\">‹</button><button class=\"ds-bb-b\" aria-label=\"Forward\">›</button><input class=\"ds-addr\" placeholder=\"Search or enter address\" value=\"https://duckduckgo.com/\"><button class=\"ds-bb-b\" aria-label=\"Reload\">↻</button></div>",
+      "css": ".ds-bb{display:flex;align-items:center;gap:14px;background:#121316;padding:10px 16px;font-family:-apple-system,'SF Pro',system-ui,sans-serif;}.ds-bb-b{background:none;border:0;color:#fff;font-size:20px;font-weight:600;min-width:44px;min-height:44px;cursor:pointer}.ds-bb-b:focus-visible{outline:2px solid #8FCBE8}.ds-addr{flex:1;min-height:36px;padding:0 10px;border:0;border-radius:8px;background:#fff;color:#121316;font-size:17px;caret-color:#1B4FB3}.ds-addr:focus-visible{outline:2px solid #8FCBE8}"
+    },
+    {
+      "name": "Scanner Bar",
+      "kind": "nav",
+      "refersTo": "track-band",
+      "description": "Côte d'azur navigation bar with a lap-board title in band ink and a band-styled search field.",
+      "html": "<div class=\"ds-sb\"><div class=\"ds-sb-row\"><span class=\"ds-sb-t\">EZ BLE</span><button class=\"ds-sb-btn\">Stop</button></div><input class=\"ds-search\" placeholder=\"Name, UUID or maker\"></div>",
+      "css": ".ds-sb{background:#8FCBE8;padding:10px 16px 12px;font-family:-apple-system,'SF Pro',system-ui,sans-serif;}.ds-sb-row{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px}.ds-sb-t{font-family:-apple-system,'SF Pro Expanded','SF Pro',system-ui,sans-serif;font-stretch:expanded;font-weight:900;font-size:17px;color:#121316}.ds-sb-btn{position:absolute;right:0;background:#fff;border:0;border-radius:22px;padding:10px 18px;font-size:17px;color:#121316;cursor:pointer}.ds-sb-btn:focus-visible{outline:2px solid #121316}.ds-search{width:100%;box-sizing:border-box;margin-top:8px;min-height:36px;border:0;border-radius:10px;padding:0 12px;background:rgba(255,255,255,.85);color:#121316;font-size:17px}.ds-search::placeholder{color:rgba(18,19,22,.7)}"
+    },
+    {
+      "name": "Exit Button",
+      "kind": "button",
+      "refersTo": "exit-button",
+      "description": "Flat côte d'azur disc in app mode's inset band: 32 pt visible, 44 pt touch, fades to 40%.",
+      "html": "<button class=\"ds-exit\" aria-label=\"Leave suffer.online\"><span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#121316\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 9l7 7 7-7\"/></svg></span></button>",
+      "css": ".ds-exit{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;cursor:pointer;opacity:.4;transition:opacity .6s ease-out}.ds-exit span{width:32px;height:32px;border-radius:50%;background:#8FCBE8;display:flex;align-items:center;justify-content:center}.ds-exit:hover,.ds-exit:focus-visible{opacity:1}.ds-exit:focus-visible span{outline:2px solid #121316;outline-offset:2px}"
+    },
+    {
+      "name": "Sign-in Bar",
+      "kind": "nav",
+      "refersTo": "sign-in-bar",
+      "description": "Côte d'azur band shown while a provider's sign-in runs inside app mode.",
+      "html": "<div class=\"ds-si\"><span class=\"ds-si-l\">Signing in with Strava</span><button class=\"ds-si-c\">Cancel</button></div>",
+      "css": ".ds-si{display:flex;align-items:center;justify-content:space-between;background:#8FCBE8;color:#121316;padding:12px 16px;font-family:-apple-system,'SF Pro',system-ui,sans-serif;}.ds-si-l{font-family:-apple-system,'SF Pro Expanded','SF Pro',system-ui,sans-serif;font-stretch:expanded;font-weight:900;font-size:15px}.ds-si-c{background:#fff;color:#121316;border:0;border-radius:18px;padding:8px 14px;min-height:36px;font-size:15px;font-weight:600;cursor:pointer}.ds-si-c:hover{background:#F7F6F2}.ds-si-c:focus-visible{outline:2px solid #121316}"
+    },
+    {
+      "name": "Warning Text",
+      "kind": "custom",
+      "description": "Yellow triangle and plain text, so red stays reserved for live.",
+      "html": "<div class=\"ds-warn\"><svg width=\"16\" height=\"15\" viewBox=\"0 0 24 22\"><path d=\"M12 1 23 21H1z\" fill=\"#FFCC00\"/><path d=\"M12 8v6M12 17v.5\" stroke=\"#000\" stroke-width=\"2.4\" stroke-linecap=\"round\"/></svg><span>Device no longer in range</span></div>",
+      "css": ".ds-warn{display:flex;align-items:baseline;gap:6px;font-size:17px;color:#121316;font-family:-apple-system,'SF Pro',system-ui,sans-serif;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Velodrome Lines",
+    "overview": "Every device rides in a lane, and the painted line under it states what it is, the way the lines on a velodrome tell a rider where they are. The native layer of EZ BLE is a clean arena floor with white lanes laid on it; a 4 pt line along each lane's foot carries the device's state in flat track paint. A rider at arm's length on a bike mount reads which device is live, which is theirs, and how strong each one is from colour, line weight and a lap-board numeral, without reading a sentence.\n\nThe paint is flat: no gradients, no glows, no custom shadows. Each area of the app gets one track colour at full strength (côte d'azur for the pairing sheet, the Scanner and app-mode overlays; measurement ink for the browser), and everything else is ground, lane and ink. Colour is reserved for state. Titles and numbers speak in SF Pro Expanded Black, the lap board; everything else uses the system text styles so Dynamic Type and the standard iOS controls stay intact. Controls are the standard ones (sheets, lists, toggles, menus, search, tab bar), restyled with paint, never rebuilt.\n\nApp mode is the exception that proves the rule: over suffer.online the native layer is chrome-free, painted only in suffer.online's own warm paper or espresso, and the côte d'azur appears only as small overlays (the exit disc and the sign-in bar).",
+    "keyCharacteristics": [
+      "White lanes on a warm-grey arena floor, separated by an 8 pt floor gap rather than hairline separators.",
+      "A 4 pt state line under every lane: red live, blue saved, ink available, a thin 1 pt line out of reach.",
+      "One full-strength band colour per area, edge to edge under the status bar or home indicator.",
+      "Lap-board numerals (SF Pro Expanded Black, tabular) for signal strength and titles.",
+      "A legend on a côte d'azur strip closes every device list, so the line language is learnable in one look.",
+      "Every status word carries its proof: \"Last used · trainer\", \"−58 dBm\", \"Connected to this iPhone\"."
+    ],
+    "rules": [
+      {
+        "name": "The Paint Means State Rule",
+        "body": "Red means live, blue means saved, ink means available, a thin line means out of reach. No other use of red or blue paint in lanes, labels, icons or log entries; operation kinds and secondary facts are told apart by their word, in ink or secondary grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is Reserved Rule",
+        "body": "Errors and warnings never use red. They carry a yellow multicolour warning triangle and plain text, so an error can never read as \"live\".",
+        "section": "colors"
+      },
+      {
+        "name": "The One Band Rule",
+        "body": "Each area has exactly one full-strength track colour: côte d'azur for the pairing sheet, the Scanner and app-mode overlays; measurement ink for the browser. Blue is never an area colour, because blue means \"saved\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Dim, Don't Recolour Rule",
+        "body": "A weak signal (below −80 dBm) dims its numeral to 45%; it never turns orange or red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Lap Board Rule",
+        "body": "Expanded Black is only for titles and numbers a rider reads from the bars. Body copy, rows' secondary lines, form fields and system controls keep the system text styles and respond to Dynamic Type.",
+        "section": "typography"
+      },
+      {
+        "name": "The Proof Rule",
+        "body": "Every status word carries its measured proof where one exists: a state word is followed by the device kind, a signal by its numeral and unit, a connection by \"Connected to this iPhone\".",
+        "section": "typography"
+      },
+      {
+        "name": "The Safe Band Rule",
+        "body": "Native overlays in app mode live only in the screen's unused inset band or a full-width band at the top edge; they never cover the page's content area.",
+        "section": "layout"
+      },
+      {
+        "name": "The 44 Point Rule",
+        "body": "Every touch target is at least 44 × 44 pt, even when its visible mark is smaller (the 32 pt exit disc has a 44 pt hit area).",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Paint Rule",
+        "body": "If it needs a shadow to be seen, it needs a different paint. The exit disc is flat côte d'azur, not glass.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do paint state with the lane line first (4 pt live, saved, available; 1 pt at 45% out of reach) and repeat it in the icon and state word.",
+      "Do give each area one full-strength band colour: côte d'azur for the pairing sheet, Scanner and app-mode overlays; measurement ink for the browser.",
+      "Do draw everything on côte d'azur in band ink, in both appearances, and force light appearance on côte d'azur navigation bars.",
+      "Do set signal values as lap-board numerals with a true minus sign and a \"dBm\" unit, dimming weak signals to 45%.",
+      "Do close every device list with the lane legend on a côte d'azur strip.",
+      "Do order the pairing list live, then saved, then by signal.",
+      "Do follow every status word with its proof (\"Last used · trainer\", \"Connected to this iPhone\").",
+      "Do keep touch targets at 44 pt or more, and keep app-mode overlays in the inset band.",
+      "Do use standard iOS controls (sheets, lists, menus, toggles, search, tab bar) and restyle them with paint."
+    ],
+    "donts": [
+      "Don't use red or blue for anything other than live and saved: not errors, not log kinds, not decorative icons.",
+      "Don't colour an error red; use the yellow warning triangle and plain text.",
+      "Don't make blue an area colour.",
+      "Don't recolour weak signals orange or red; dim them.",
+      "Don't add gradients, glows, custom shadows, blur or glass to the app's own paint.",
+      "Don't use hairline separators or the system grouped grey between lanes; the arena floor shows through the 8 pt gap.",
+      "Don't add chrome to app mode beyond the exit disc and the sign-in bar.",
+      "Don't set body copy, secondary lines or form fields in Expanded Black."
+    ]
+  }
+}

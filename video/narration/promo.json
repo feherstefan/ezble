@@ -1,0 +1,47 @@
+{
+  "voice": "TX3LPaxmHKxFdv7VOQHJ",
+  "voiceName": "Liam",
+  "scenes": [
+    {
+      "id": "hook",
+      "text": "Your smart trainer! Your heart-rate strap! Your sensors! On iPhone? The web can't see a single one, because Safari has no Web Bluetooth."
+    },
+    {
+      "id": "intro",
+      "text": "EZ BLE fixes that! It's a Web Bluetooth browser for iPhone and iPad."
+    },
+    {
+      "id": "chrome",
+      "text": "Open any site built for Chrome's Web Bluetooth, and it just works! Same API. Same errors. Zero changes."
+    },
+    {
+      "id": "pair",
+      "text": "Pick your device once, with one tap. Red is live, blue is saved, and the signal is big enough to read from the bars!"
+    },
+    {
+      "id": "reconnect",
+      "text": "And next time? Nothing to tap! Your devices reconnect on their own, every time you open the app."
+    },
+    {
+      "id": "appmode",
+      "text": "Riding suffer.online? You get a full-screen app mode. No browser chrome, and no stray swipes in the middle of an interval!"
+    },
+    {
+      "id": "erg",
+      "text": "Your trainer gets full ERG control, Decathlon Van Rysel included, with power targets locked in under a fifth of a second!"
+    },
+    {
+      "id": "pip",
+      "text": "Need to leave the app mid-ride? A picture-in-picture card keeps your power, cadence and heart rate right there!"
+    },
+    {
+      "id": "scanner",
+      "text": "And when you want to look under the hood, the built-in Scanner reads, writes and listens to any device."
+    },
+    {
+      "id": "outro",
+      "text": "EZ BLE! Web Bluetooth on iPhone, done right."
+    }
+  ],
+  "model": "eleven_v3"
+}

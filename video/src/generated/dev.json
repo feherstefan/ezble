@@ -1,0 +1,1570 @@
+{
+  "voice": "Matilda",
+  "scenes": [
+    {
+      "id": "problem",
+      "hash": "elevenlabs-mcp",
+      "text": "You built a Web Bluetooth app. It runs in Chrome on Android, Mac and Windows. Then someone opens it on an iPhone, and navigator dot bluetooth is undefined.",
+      "audio": "vo/dev/problem.mp3",
+      "seconds": 10.3561,
+      "words": [
+        {
+          "text": "You",
+          "start": 0,
+          "end": 0.201
+        },
+        {
+          "text": "built",
+          "start": 0.221,
+          "end": 0.433
+        },
+        {
+          "text": "a",
+          "start": 0.453,
+          "end": 0.526
+        },
+        {
+          "text": "Web",
+          "start": 0.546,
+          "end": 0.758
+        },
+        {
+          "text": "Bluetooth",
+          "start": 0.778,
+          "end": 1.269
+        },
+        {
+          "text": "app.",
+          "start": 1.289,
+          "end": 1.9889999999999999
+        },
+        {
+          "text": "It",
+          "start": 2.009,
+          "end": 2.151
+        },
+        {
+          "text": "runs",
+          "start": 2.171,
+          "end": 2.383
+        },
+        {
+          "text": "in",
+          "start": 2.403,
+          "end": 2.511
+        },
+        {
+          "text": "Chrome",
+          "start": 2.531,
+          "end": 2.964
+        },
+        {
+          "text": "on",
+          "start": 2.984,
+          "end": 3.208
+        },
+        {
+          "text": "Android,",
+          "start": 3.228,
+          "end": 3.8
+        },
+        {
+          "text": "Mac",
+          "start": 3.82,
+          "end": 4.206
+        },
+        {
+          "text": "and",
+          "start": 4.226,
+          "end": 4.380000000000001
+        },
+        {
+          "text": "Windows.",
+          "start": 4.4,
+          "end": 5.564
+        },
+        {
+          "text": "Then",
+          "start": 5.584,
+          "end": 5.913
+        },
+        {
+          "text": "someone",
+          "start": 5.933,
+          "end": 6.273000000000001
+        },
+        {
+          "text": "opens",
+          "start": 6.293,
+          "end": 6.586
+        },
+        {
+          "text": "it",
+          "start": 6.606,
+          "end": 6.714
+        },
+        {
+          "text": "on",
+          "start": 6.734,
+          "end": 6.853000000000001
+        },
+        {
+          "text": "an",
+          "start": 6.873,
+          "end": 6.969
+        },
+        {
+          "text": "iPhone,",
+          "start": 6.989,
+          "end": 7.6770000000000005
+        },
+        {
+          "text": "and",
+          "start": 7.697,
+          "end": 7.898000000000001
+        },
+        {
+          "text": "navigator",
+          "start": 7.918,
+          "end": 8.455
+        },
+        {
+          "text": "dot",
+          "start": 8.475,
+          "end": 8.711
+        },
+        {
+          "text": "bluetooth",
+          "start": 8.731,
+          "end": 9.245000000000001
+        },
+        {
+          "text": "is",
+          "start": 9.265,
+          "end": 9.419
+        },
+        {
+          "text": "undefined.",
+          "start": 9.439,
+          "end": 10.3561
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "hash": "elevenlabs-mcp",
+      "text": "EZ BLE is an iOS browser that closes that gap. Before your page's first script runs, it injects navigator dot bluetooth, and bridges every call to Core Bluetooth on its own queue.",
+      "audio": "vo/dev/what.mp3",
+      "seconds": 13.235374,
+      "words": [
+        {
+          "text": "EZ",
+          "start": 0,
+          "end": 0.45599999999999996
+        },
+        {
+          "text": "BLE",
+          "start": 0.476,
+          "end": 1.524
+        },
+        {
+          "text": "is",
+          "start": 1.544,
+          "end": 1.7329999999999999
+        },
+        {
+          "text": "an",
+          "start": 1.753,
+          "end": 1.8719999999999999
+        },
+        {
+          "text": "iOS",
+          "start": 1.892,
+          "end": 2.43
+        },
+        {
+          "text": "browser",
+          "start": 2.45,
+          "end": 2.894
+        },
+        {
+          "text": "that",
+          "start": 2.914,
+          "end": 3.068
+        },
+        {
+          "text": "closes",
+          "start": 3.088,
+          "end": 3.4859999999999998
+        },
+        {
+          "text": "that",
+          "start": 3.506,
+          "end": 3.684
+        },
+        {
+          "text": "gap.",
+          "start": 3.704,
+          "end": 4.752000000000001
+        },
+        {
+          "text": "Before",
+          "start": 4.772,
+          "end": 5.170000000000001
+        },
+        {
+          "text": "your",
+          "start": 5.19,
+          "end": 5.355
+        },
+        {
+          "text": "page's",
+          "start": 5.375,
+          "end": 5.797000000000001
+        },
+        {
+          "text": "first",
+          "start": 5.817,
+          "end": 6.133
+        },
+        {
+          "text": "script",
+          "start": 6.153,
+          "end": 6.493
+        },
+        {
+          "text": "runs,",
+          "start": 6.513,
+          "end": 7.213
+        },
+        {
+          "text": "it",
+          "start": 7.233,
+          "end": 7.399
+        },
+        {
+          "text": "injects",
+          "start": 7.419,
+          "end": 7.898000000000001
+        },
+        {
+          "text": "navigator",
+          "start": 7.918,
+          "end": 8.455
+        },
+        {
+          "text": "dot",
+          "start": 8.475,
+          "end": 8.722000000000001
+        },
+        {
+          "text": "bluetooth,",
+          "start": 8.742,
+          "end": 9.663
+        },
+        {
+          "text": "and",
+          "start": 9.683,
+          "end": 9.860000000000001
+        },
+        {
+          "text": "bridges",
+          "start": 9.88,
+          "end": 10.313
+        },
+        {
+          "text": "every",
+          "start": 10.333,
+          "end": 10.65
+        },
+        {
+          "text": "call",
+          "start": 10.67,
+          "end": 10.986
+        },
+        {
+          "text": "to",
+          "start": 11.006,
+          "end": 11.114
+        },
+        {
+          "text": "Core",
+          "start": 11.134,
+          "end": 11.358
+        },
+        {
+          "text": "Bluetooth",
+          "start": 11.378,
+          "end": 11.915000000000001
+        },
+        {
+          "text": "on",
+          "start": 11.935,
+          "end": 12.089
+        },
+        {
+          "text": "its",
+          "start": 12.109,
+          "end": 12.263
+        },
+        {
+          "text": "own",
+          "start": 12.283,
+          "end": 12.519
+        },
+        {
+          "text": "queue.",
+          "start": 12.539,
+          "end": 13.235374
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "hash": "elevenlabs-mcp",
+      "text": "So the code you already ship keeps working. Call request device with your filters, and a native chooser slides up over the page. The user taps once, and your promise resolves with a Bluetooth device.",
+      "audio": "vo/dev/request.mp3",
+      "seconds": 12.353016,
+      "words": [
+        {
+          "text": "So",
+          "start": 0,
+          "end": 0.201
+        },
+        {
+          "text": "the",
+          "start": 0.221,
+          "end": 0.32799999999999996
+        },
+        {
+          "text": "code",
+          "start": 0.348,
+          "end": 0.595
+        },
+        {
+          "text": "you",
+          "start": 0.615,
+          "end": 0.746
+        },
+        {
+          "text": "already",
+          "start": 0.766,
+          "end": 1.1179999999999999
+        },
+        {
+          "text": "ship",
+          "start": 1.138,
+          "end": 1.443
+        },
+        {
+          "text": "keeps",
+          "start": 1.463,
+          "end": 1.768
+        },
+        {
+          "text": "working.",
+          "start": 1.788,
+          "end": 2.882
+        },
+        {
+          "text": "Call",
+          "start": 2.902,
+          "end": 3.208
+        },
+        {
+          "text": "request",
+          "start": 3.228,
+          "end": 3.602
+        },
+        {
+          "text": "device",
+          "start": 3.622,
+          "end": 3.985
+        },
+        {
+          "text": "with",
+          "start": 4.005,
+          "end": 4.125
+        },
+        {
+          "text": "your",
+          "start": 4.145,
+          "end": 4.276000000000001
+        },
+        {
+          "text": "filters,",
+          "start": 4.296,
+          "end": 5.088
+        },
+        {
+          "text": "and",
+          "start": 5.108,
+          "end": 5.309
+        },
+        {
+          "text": "a",
+          "start": 5.329,
+          "end": 5.402
+        },
+        {
+          "text": "native",
+          "start": 5.422,
+          "end": 5.715000000000001
+        },
+        {
+          "text": "chooser",
+          "start": 5.735,
+          "end": 6.133
+        },
+        {
+          "text": "slides",
+          "start": 6.153,
+          "end": 6.54
+        },
+        {
+          "text": "up",
+          "start": 6.56,
+          "end": 6.702000000000001
+        },
+        {
+          "text": "over",
+          "start": 6.722,
+          "end": 6.9110000000000005
+        },
+        {
+          "text": "the",
+          "start": 6.931,
+          "end": 7.016
+        },
+        {
+          "text": "page.",
+          "start": 7.036,
+          "end": 8.165000000000001
+        },
+        {
+          "text": "The",
+          "start": 8.185,
+          "end": 8.362
+        },
+        {
+          "text": "user",
+          "start": 8.382,
+          "end": 8.676
+        },
+        {
+          "text": "taps",
+          "start": 8.696,
+          "end": 9.047
+        },
+        {
+          "text": "once,",
+          "start": 9.067,
+          "end": 9.698
+        },
+        {
+          "text": "and",
+          "start": 9.718,
+          "end": 9.883000000000001
+        },
+        {
+          "text": "your",
+          "start": 9.903,
+          "end": 10.034
+        },
+        {
+          "text": "promise",
+          "start": 10.054,
+          "end": 10.417
+        },
+        {
+          "text": "resolves",
+          "start": 10.437,
+          "end": 10.893
+        },
+        {
+          "text": "with",
+          "start": 10.913,
+          "end": 11.044
+        },
+        {
+          "text": "a",
+          "start": 11.064,
+          "end": 11.102
+        },
+        {
+          "text": "Bluetooth",
+          "start": 11.122,
+          "end": 11.578000000000001
+        },
+        {
+          "text": "device.",
+          "start": 11.598,
+          "end": 12.353016
+        }
+      ]
+    },
+    {
+      "id": "gatt",
+      "hash": "elevenlabs-mcp",
+      "text": "From there it's the GATT API you know. Connect, get the primary service, get the characteristic, start notifications, and listen for characteristic value changed. Writes work with or without a response.",
+      "audio": "vo/dev/gatt.mp3",
+      "seconds": 13.514014,
+      "words": [
+        {
+          "text": "From",
+          "start": 0,
+          "end": 0.24700000000000003
+        },
+        {
+          "text": "there",
+          "start": 0.267,
+          "end": 0.572
+        },
+        {
+          "text": "it's",
+          "start": 0.592,
+          "end": 0.781
+        },
+        {
+          "text": "the",
+          "start": 0.801,
+          "end": 0.909
+        },
+        {
+          "text": "GATT",
+          "start": 0.929,
+          "end": 1.257
+        },
+        {
+          "text": "API",
+          "start": 1.277,
+          "end": 1.861
+        },
+        {
+          "text": "you",
+          "start": 1.881,
+          "end": 1.977
+        },
+        {
+          "text": "know.",
+          "start": 1.997,
+          "end": 2.79
+        },
+        {
+          "text": "Connect,",
+          "start": 2.81,
+          "end": 3.463
+        },
+        {
+          "text": "get",
+          "start": 3.483,
+          "end": 3.649
+        },
+        {
+          "text": "the",
+          "start": 3.669,
+          "end": 3.765
+        },
+        {
+          "text": "primary",
+          "start": 3.785,
+          "end": 4.218000000000001
+        },
+        {
+          "text": "service,",
+          "start": 4.238,
+          "end": 5.065
+        },
+        {
+          "text": "get",
+          "start": 5.085,
+          "end": 5.263000000000001
+        },
+        {
+          "text": "the",
+          "start": 5.283,
+          "end": 5.367
+        },
+        {
+          "text": "characteristic,",
+          "start": 5.387,
+          "end": 6.377000000000001
+        },
+        {
+          "text": "start",
+          "start": 6.397,
+          "end": 6.7490000000000006
+        },
+        {
+          "text": "notifications,",
+          "start": 6.769,
+          "end": 7.91
+        },
+        {
+          "text": "and",
+          "start": 7.93,
+          "end": 8.13
+        },
+        {
+          "text": "listen",
+          "start": 8.15,
+          "end": 8.525
+        },
+        {
+          "text": "for",
+          "start": 8.545,
+          "end": 8.699
+        },
+        {
+          "text": "characteristic",
+          "start": 8.719,
+          "end": 9.384
+        },
+        {
+          "text": "value",
+          "start": 9.404,
+          "end": 9.698
+        },
+        {
+          "text": "changed.",
+          "start": 9.718,
+          "end": 10.905000000000001
+        },
+        {
+          "text": "Writes",
+          "start": 10.925,
+          "end": 11.276
+        },
+        {
+          "text": "work",
+          "start": 11.296,
+          "end": 11.555
+        },
+        {
+          "text": "with",
+          "start": 11.575,
+          "end": 11.88
+        },
+        {
+          "text": "or",
+          "start": 11.9,
+          "end": 12.078000000000001
+        },
+        {
+          "text": "without",
+          "start": 12.098,
+          "end": 12.461
+        },
+        {
+          "text": "a",
+          "start": 12.481,
+          "end": 12.577
+        },
+        {
+          "text": "response.",
+          "start": 12.597,
+          "end": 13.514014
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "hash": "elevenlabs-mcp",
+      "text": "EZ BLE matches Chrome's behaviour, errors included. If the user cancels the chooser, you get the same Not Found Error, with the same message shape, so your existing error handling just works.",
+      "audio": "vo/dev/errors.mp3",
+      "seconds": 13.699773,
+      "words": [
+        {
+          "text": "EZ",
+          "start": 0,
+          "end": 0.433
+        },
+        {
+          "text": "BLE",
+          "start": 0.453,
+          "end": 1.4889999999999999
+        },
+        {
+          "text": "matches",
+          "start": 1.509,
+          "end": 1.93
+        },
+        {
+          "text": "Chrome's",
+          "start": 1.95,
+          "end": 2.302
+        },
+        {
+          "text": "behaviour,",
+          "start": 2.322,
+          "end": 3.103
+        },
+        {
+          "text": "errors",
+          "start": 3.123,
+          "end": 3.533
+        },
+        {
+          "text": "included.",
+          "start": 3.553,
+          "end": 4.728000000000001
+        },
+        {
+          "text": "If",
+          "start": 4.748,
+          "end": 4.926
+        },
+        {
+          "text": "the",
+          "start": 4.946,
+          "end": 5.077000000000001
+        },
+        {
+          "text": "user",
+          "start": 5.097,
+          "end": 5.448
+        },
+        {
+          "text": "cancels",
+          "start": 5.468,
+          "end": 5.936000000000001
+        },
+        {
+          "text": "the",
+          "start": 5.956,
+          "end": 6.0520000000000005
+        },
+        {
+          "text": "chooser,",
+          "start": 6.072,
+          "end": 6.865
+        },
+        {
+          "text": "you",
+          "start": 6.885,
+          "end": 7.016
+        },
+        {
+          "text": "get",
+          "start": 7.036,
+          "end": 7.167000000000001
+        },
+        {
+          "text": "the",
+          "start": 7.187,
+          "end": 7.2940000000000005
+        },
+        {
+          "text": "same",
+          "start": 7.314,
+          "end": 7.666
+        },
+        {
+          "text": "Not",
+          "start": 7.686,
+          "end": 7.979
+        },
+        {
+          "text": "Found",
+          "start": 7.999,
+          "end": 8.316
+        },
+        {
+          "text": "Error,",
+          "start": 8.336,
+          "end": 9.117
+        },
+        {
+          "text": "with",
+          "start": 9.137,
+          "end": 9.326
+        },
+        {
+          "text": "the",
+          "start": 9.346,
+          "end": 9.454
+        },
+        {
+          "text": "same",
+          "start": 9.474,
+          "end": 9.779
+        },
+        {
+          "text": "message",
+          "start": 9.799,
+          "end": 10.15
+        },
+        {
+          "text": "shape,",
+          "start": 10.17,
+          "end": 10.777000000000001
+        },
+        {
+          "text": "so",
+          "start": 10.797,
+          "end": 10.975
+        },
+        {
+          "text": "your",
+          "start": 10.995,
+          "end": 11.149000000000001
+        },
+        {
+          "text": "existing",
+          "start": 11.169,
+          "end": 11.66
+        },
+        {
+          "text": "error",
+          "start": 11.68,
+          "end": 11.961
+        },
+        {
+          "text": "handling",
+          "start": 11.981,
+          "end": 12.646
+        },
+        {
+          "text": "just",
+          "start": 12.666,
+          "end": 12.937000000000001
+        },
+        {
+          "text": "works.",
+          "start": 12.957,
+          "end": 13.699773
+        }
+      ]
+    },
+    {
+      "id": "grants",
+      "hash": "elevenlabs-mcp",
+      "text": "Permissions are per site. Get devices returns only the devices granted to your origin, with ids that stay stable across launches. Watch advertisements, forget, and get availability are all there too.",
+      "audio": "vo/dev/grants.mp3",
+      "seconds": 14.489252,
+      "words": [
+        {
+          "text": "Permissions",
+          "start": 0,
+          "end": 0.665
+        },
+        {
+          "text": "are",
+          "start": 0.685,
+          "end": 0.909
+        },
+        {
+          "text": "per",
+          "start": 0.929,
+          "end": 1.153
+        },
+        {
+          "text": "site.",
+          "start": 1.173,
+          "end": 2.128
+        },
+        {
+          "text": "Get",
+          "start": 2.148,
+          "end": 2.395
+        },
+        {
+          "text": "devices",
+          "start": 2.415,
+          "end": 2.941
+        },
+        {
+          "text": "returns",
+          "start": 2.961,
+          "end": 3.475
+        },
+        {
+          "text": "only",
+          "start": 3.495,
+          "end": 3.8
+        },
+        {
+          "text": "the",
+          "start": 3.82,
+          "end": 3.904
+        },
+        {
+          "text": "devices",
+          "start": 3.924,
+          "end": 4.438000000000001
+        },
+        {
+          "text": "granted",
+          "start": 4.458,
+          "end": 4.833
+        },
+        {
+          "text": "to",
+          "start": 4.853,
+          "end": 4.937
+        },
+        {
+          "text": "your",
+          "start": 4.957,
+          "end": 5.112
+        },
+        {
+          "text": "origin,",
+          "start": 5.132,
+          "end": 5.8660000000000005
+        },
+        {
+          "text": "with",
+          "start": 5.886,
+          "end": 6.157
+        },
+        {
+          "text": "ids",
+          "start": 6.177,
+          "end": 6.876
+        },
+        {
+          "text": "that",
+          "start": 6.896,
+          "end": 7.085000000000001
+        },
+        {
+          "text": "stay",
+          "start": 7.105,
+          "end": 7.352
+        },
+        {
+          "text": "stable",
+          "start": 7.372,
+          "end": 7.759
+        },
+        {
+          "text": "across",
+          "start": 7.779,
+          "end": 8.142000000000001
+        },
+        {
+          "text": "launches.",
+          "start": 8.162,
+          "end": 9.419
+        },
+        {
+          "text": "Watch",
+          "start": 9.439,
+          "end": 9.790000000000001
+        },
+        {
+          "text": "advertisements,",
+          "start": 9.81,
+          "end": 10.928
+        },
+        {
+          "text": "forget,",
+          "start": 10.948,
+          "end": 11.892000000000001
+        },
+        {
+          "text": "and",
+          "start": 11.912,
+          "end": 12.089
+        },
+        {
+          "text": "get",
+          "start": 12.109,
+          "end": 12.263
+        },
+        {
+          "text": "availability",
+          "start": 12.283,
+          "end": 13.064
+        },
+        {
+          "text": "are",
+          "start": 13.084,
+          "end": 13.308
+        },
+        {
+          "text": "all",
+          "start": 13.328,
+          "end": 13.540000000000001
+        },
+        {
+          "text": "there",
+          "start": 13.56,
+          "end": 13.784
+        },
+        {
+          "text": "too.",
+          "start": 13.804,
+          "end": 14.489252
+        }
+      ]
+    },
+    {
+      "id": "log",
+      "hash": "elevenlabs-mcp",
+      "text": "When something goes wrong with real hardware, look at window dot EZ BLE. On log streams the native Bluetooth log to your page, with real Core Bluetooth error codes and timings, including the backlog from before you subscribed.",
+      "audio": "vo/dev/log.mp3",
+      "seconds": 15.046531,
+      "words": [
+        {
+          "text": "When",
+          "start": 0,
+          "end": 0.24700000000000003
+        },
+        {
+          "text": "something",
+          "start": 0.267,
+          "end": 0.607
+        },
+        {
+          "text": "goes",
+          "start": 0.627,
+          "end": 0.8039999999999999
+        },
+        {
+          "text": "wrong",
+          "start": 0.824,
+          "end": 1.083
+        },
+        {
+          "text": "with",
+          "start": 1.103,
+          "end": 1.292
+        },
+        {
+          "text": "real",
+          "start": 1.312,
+          "end": 1.559
+        },
+        {
+          "text": "hardware,",
+          "start": 1.579,
+          "end": 2.418
+        },
+        {
+          "text": "look",
+          "start": 2.438,
+          "end": 2.639
+        },
+        {
+          "text": "at",
+          "start": 2.659,
+          "end": 2.778
+        },
+        {
+          "text": "window",
+          "start": 2.798,
+          "end": 3.1149999999999998
+        },
+        {
+          "text": "dot",
+          "start": 3.135,
+          "end": 3.451
+        },
+        {
+          "text": "EZ",
+          "start": 3.471,
+          "end": 3.951
+        },
+        {
+          "text": "BLE.",
+          "start": 3.971,
+          "end": 5.599
+        },
+        {
+          "text": "On",
+          "start": 5.619,
+          "end": 5.82
+        },
+        {
+          "text": "log",
+          "start": 5.84,
+          "end": 6.087000000000001
+        },
+        {
+          "text": "streams",
+          "start": 6.107,
+          "end": 6.563000000000001
+        },
+        {
+          "text": "the",
+          "start": 6.583,
+          "end": 6.7490000000000006
+        },
+        {
+          "text": "native",
+          "start": 6.769,
+          "end": 7.074000000000001
+        },
+        {
+          "text": "Bluetooth",
+          "start": 7.094,
+          "end": 7.573
+        },
+        {
+          "text": "log",
+          "start": 7.593,
+          "end": 7.863
+        },
+        {
+          "text": "to",
+          "start": 7.883,
+          "end": 7.968000000000001
+        },
+        {
+          "text": "your",
+          "start": 7.988,
+          "end": 8.107000000000001
+        },
+        {
+          "text": "page,",
+          "start": 8.127,
+          "end": 9.001000000000001
+        },
+        {
+          "text": "with",
+          "start": 9.021,
+          "end": 9.245000000000001
+        },
+        {
+          "text": "real",
+          "start": 9.265,
+          "end": 9.57
+        },
+        {
+          "text": "Core",
+          "start": 9.59,
+          "end": 9.837
+        },
+        {
+          "text": "Bluetooth",
+          "start": 9.857,
+          "end": 10.359
+        },
+        {
+          "text": "error",
+          "start": 10.379,
+          "end": 10.638
+        },
+        {
+          "text": "codes",
+          "start": 10.658,
+          "end": 10.986
+        },
+        {
+          "text": "and",
+          "start": 11.006,
+          "end": 11.114
+        },
+        {
+          "text": "timings,",
+          "start": 11.134,
+          "end": 12.043000000000001
+        },
+        {
+          "text": "including",
+          "start": 12.063,
+          "end": 12.542
+        },
+        {
+          "text": "the",
+          "start": 12.562,
+          "end": 12.658000000000001
+        },
+        {
+          "text": "backlog",
+          "start": 12.678,
+          "end": 13.227
+        },
+        {
+          "text": "from",
+          "start": 13.247,
+          "end": 13.471
+        },
+        {
+          "text": "before",
+          "start": 13.491,
+          "end": 13.947000000000001
+        },
+        {
+          "text": "you",
+          "start": 13.967,
+          "end": 14.109
+        },
+        {
+          "text": "subscribed.",
+          "start": 14.129,
+          "end": 15.046531
+        }
+      ]
+    },
+    {
+      "id": "detect",
+      "hash": "elevenlabs-mcp",
+      "text": "Need to know you're inside EZ BLE? Check for the EZ BLE token in the user agent, or await EZ BLE dot ready for the app and bridge versions.",
+      "audio": "vo/dev/detect.mp3",
+      "seconds": 10.30966,
+      "words": [
+        {
+          "text": "Need",
+          "start": 0,
+          "end": 0.293
+        },
+        {
+          "text": "to",
+          "start": 0.313,
+          "end": 0.41
+        },
+        {
+          "text": "know",
+          "start": 0.43,
+          "end": 0.63
+        },
+        {
+          "text": "you're",
+          "start": 0.65,
+          "end": 0.851
+        },
+        {
+          "text": "inside",
+          "start": 0.871,
+          "end": 1.338
+        },
+        {
+          "text": "EZ",
+          "start": 1.358,
+          "end": 1.687
+        },
+        {
+          "text": "BLE?",
+          "start": 1.707,
+          "end": 2.894
+        },
+        {
+          "text": "Check",
+          "start": 2.914,
+          "end": 3.219
+        },
+        {
+          "text": "for",
+          "start": 3.239,
+          "end": 3.359
+        },
+        {
+          "text": "the",
+          "start": 3.379,
+          "end": 3.509
+        },
+        {
+          "text": "EZ",
+          "start": 3.529,
+          "end": 3.846
+        },
+        {
+          "text": "BLE",
+          "start": 3.866,
+          "end": 4.461
+        },
+        {
+          "text": "token",
+          "start": 4.481,
+          "end": 4.833
+        },
+        {
+          "text": "in",
+          "start": 4.853,
+          "end": 4.926
+        },
+        {
+          "text": "the",
+          "start": 4.946,
+          "end": 5.054
+        },
+        {
+          "text": "user",
+          "start": 5.074,
+          "end": 5.344
+        },
+        {
+          "text": "agent,",
+          "start": 5.364,
+          "end": 6.203
+        },
+        {
+          "text": "or",
+          "start": 6.223,
+          "end": 6.412000000000001
+        },
+        {
+          "text": "await",
+          "start": 6.432,
+          "end": 6.7250000000000005
+        },
+        {
+          "text": "EZ",
+          "start": 6.745,
+          "end": 7.062
+        },
+        {
+          "text": "BLE",
+          "start": 7.082,
+          "end": 7.956
+        },
+        {
+          "text": "dot",
+          "start": 7.976,
+          "end": 8.223
+        },
+        {
+          "text": "ready",
+          "start": 8.243,
+          "end": 8.49
+        },
+        {
+          "text": "for",
+          "start": 8.51,
+          "end": 8.629
+        },
+        {
+          "text": "the",
+          "start": 8.649,
+          "end": 8.780000000000001
+        },
+        {
+          "text": "app",
+          "start": 8.8,
+          "end": 9.047
+        },
+        {
+          "text": "and",
+          "start": 9.067,
+          "end": 9.163
+        },
+        {
+          "text": "bridge",
+          "start": 9.183,
+          "end": 9.442
+        },
+        {
+          "text": "versions.",
+          "start": 9.462,
+          "end": 10.30966
+        }
+      ]
+    },
+    {
+      "id": "scanner",
+      "hash": "elevenlabs-mcp",
+      "text": "And for checking a device without any web code at all, the Scanner tab is a native inspector. Scan, connect, read, write and subscribe to any characteristic.",
+      "audio": "vo/dev/scanner.mp3",
+      "seconds": 9.891701,
+      "words": [
+        {
+          "text": "And",
+          "start": 0,
+          "end": 0.17700000000000002
+        },
+        {
+          "text": "for",
+          "start": 0.197,
+          "end": 0.317
+        },
+        {
+          "text": "checking",
+          "start": 0.337,
+          "end": 0.6769999999999999
+        },
+        {
+          "text": "a",
+          "start": 0.697,
+          "end": 0.746
+        },
+        {
+          "text": "device",
+          "start": 0.766,
+          "end": 1.141
+        },
+        {
+          "text": "without",
+          "start": 1.161,
+          "end": 1.478
+        },
+        {
+          "text": "any",
+          "start": 1.498,
+          "end": 1.71
+        },
+        {
+          "text": "web",
+          "start": 1.73,
+          "end": 1.942
+        },
+        {
+          "text": "code",
+          "start": 1.962,
+          "end": 2.174
+        },
+        {
+          "text": "at",
+          "start": 2.194,
+          "end": 2.279
+        },
+        {
+          "text": "all,",
+          "start": 2.299,
+          "end": 2.941
+        },
+        {
+          "text": "the",
+          "start": 2.961,
+          "end": 3.103
+        },
+        {
+          "text": "Scanner",
+          "start": 3.123,
+          "end": 3.521
+        },
+        {
+          "text": "tab",
+          "start": 3.541,
+          "end": 3.811
+        },
+        {
+          "text": "is",
+          "start": 3.831,
+          "end": 3.962
+        },
+        {
+          "text": "a",
+          "start": 3.982,
+          "end": 4.078
+        },
+        {
+          "text": "native",
+          "start": 4.098,
+          "end": 4.380000000000001
+        },
+        {
+          "text": "inspector.",
+          "start": 4.4,
+          "end": 5.622000000000001
+        },
+        {
+          "text": "Scan,",
+          "start": 5.642,
+          "end": 6.238
+        },
+        {
+          "text": "connect,",
+          "start": 6.258,
+          "end": 6.9110000000000005
+        },
+        {
+          "text": "read,",
+          "start": 6.931,
+          "end": 7.341
+        },
+        {
+          "text": "write",
+          "start": 7.361,
+          "end": 7.6770000000000005
+        },
+        {
+          "text": "and",
+          "start": 7.697,
+          "end": 7.828
+        },
+        {
+          "text": "subscribe",
+          "start": 7.848,
+          "end": 8.432
+        },
+        {
+          "text": "to",
+          "start": 8.452,
+          "end": 8.571
+        },
+        {
+          "text": "any",
+          "start": 8.591,
+          "end": 8.769
+        },
+        {
+          "text": "characteristic.",
+          "start": 8.789,
+          "end": 9.891701
+        }
+      ]
+    },
+    {
+      "id": "outro",
+      "hash": "elevenlabs-mcp",
+      "text": "Write it once for Chrome. Run it on iPhone with EZ BLE.",
+      "audio": "vo/dev/outro.mp3",
+      "seconds": 3.854512,
+      "words": [
+        {
+          "text": "Write",
+          "start": 0,
+          "end": 0.293
+        },
+        {
+          "text": "it",
+          "start": 0.313,
+          "end": 0.421
+        },
+        {
+          "text": "once",
+          "start": 0.441,
+          "end": 0.688
+        },
+        {
+          "text": "for",
+          "start": 0.708,
+          "end": 0.851
+        },
+        {
+          "text": "Chrome.",
+          "start": 0.871,
+          "end": 1.571
+        },
+        {
+          "text": "Run",
+          "start": 1.591,
+          "end": 1.78
+        },
+        {
+          "text": "it",
+          "start": 1.8,
+          "end": 1.907
+        },
+        {
+          "text": "on",
+          "start": 1.927,
+          "end": 2.058
+        },
+        {
+          "text": "iPhone",
+          "start": 2.078,
+          "end": 2.476
+        },
+        {
+          "text": "with",
+          "start": 2.496,
+          "end": 2.674
+        },
+        {
+          "text": "EZ",
+          "start": 2.694,
+          "end": 2.964
+        },
+        {
+          "text": "BLE.",
+          "start": 2.984,
+          "end": 3.854512
+        }
+      ]
+    }
+  ]
+}

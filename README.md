@@ -1,0 +1,265 @@
+# EZ BLE
+
+**A fast, native iOS browser with Web Bluetooth, built for indoor cycling web apps.**
+
+Safari on iPhone and iPad has no Web Bluetooth, so web apps that talk to smart trainers, heart-rate straps and power meters don't work on iOS. EZ BLE is a small SwiftUI browser that adds `navigator.bluetooth` to every secure page, backed by CoreBluetooth. Web apps written for Chrome's Web Bluetooth run unchanged.
+
+It was built alongside [suffer.online](https://suffer.online), an indoor-cycling workout app, and gives it a full-screen "app mode". Any other HTTPS site gets Web Bluetooth too.
+
+- iOS 17.4 or later, iPhone and iPad
+- Swift and SwiftUI, no third-party dependencies
+- Status: beta, installed from Xcode. Not on the App Store yet.
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Build and run](#build-and-run)
+- [Using EZ BLE](#using-ez-ble)
+- [For web developers](#for-web-developers)
+- [How it works](#how-it-works)
+- [Privacy and security](#privacy-and-security)
+- [Debugging and testing](#debugging-and-testing)
+- [Project layout](#project-layout)
+- [Documentation](#documentation)
+- [Acknowledgements](#acknowledgements)
+- [Trademarks](#trademarks)
+- [License](#license)
+
+---
+
+## Features
+
+**Web Bluetooth for any secure site**
+- `requestDevice()` with filters, `optionalServices` and `acceptAllDevices`, shown as a native device chooser.
+- GATT: services, characteristics, `readValue`, `writeValueWithResponse` / `WithoutResponse`, notifications and indications.
+- `getDevices()`, `watchAdvertisements()`, `forget()`, `getAvailability()` and the `availabilitychanged` event.
+- Per-site permissions, as in Chrome: a site only sees the devices it was given, and `device.id` stays the same across launches. That lets a web app reconnect to the trainer it used last time without asking again.
+- Errors are raised as the same `DOMException` names Chrome uses (`NotFoundError`, `NetworkError`, `NotSupportedError`…), so existing error handling keeps working.
+
+**Built for long rides**
+- A GATT queue per device, with timeouts: discovery 5 s, notifications 3 s, everything else 10 s. A device that stops answering can't stall the page.
+- Connect deadlines (5–8 s) and automatic re-discovery when a device's iOS identifier changes after a reboot.
+- Background Bluetooth: links stay up when you leave the app mid-workout. Events received in the background are held and delivered on return, keeping only the latest value per characteristic.
+- Screen Wake Lock (`navigator.wakeLock`) backed by the app, so the screen stays on during a workout.
+
+**suffer.online app mode**
+- Full screen and edge to edge, with no browser chrome. During a workout the home indicator hides and edge swipes are deferred, so a stray swipe can't end the ride.
+- Opens straight into app mode at launch (can be turned off in the ⋯ menu).
+- Sign-in pages, files, the share sheet and external links each open in the right native UI.
+- The page reloads itself if its web process crashes.
+
+**Ride picture-in-picture**
+- Leave EZ BLE mid-ride and a floating card keeps showing power, cadence, heart rate, ride time and the last ERG target.
+- The card's numbers are decoded natively from FTMS Indoor Bike Data, Cycling Power and Heart Rate, so they stay live while the web app is paused in the background. The card says so.
+
+**Handlebar remotes**
+- [OpenBikeControl](https://github.com/OpenBikeControl/openbikecontrol-protocol) remotes work through Web Bluetooth like any other device.
+- **Zwift Click V2:** EZ BLE talks to the Click natively and offers web pages a virtual OpenBikeControl remote called "Zwift Click V2". Any OpenBikeControl-aware web app can use it, including suffer.online's Handlebar buttons.
+
+**Native Scanner**
+- A Bluetooth scanner for debugging devices: advertisements, RSSI, services, characteristics, read / write (hex or text) and notifications, with a value log.
+
+---
+
+## Build and run
+
+You need a Mac with Xcode 16 or later and an iPhone or iPad. The Simulator has no Bluetooth.
+
+1. Clone the repository and open `EZBLE.xcodeproj`.
+2. Select the **EZBLE** target → **Signing & Capabilities**:
+   - Choose your own **Team**. A free Apple ID works for running on your own device.
+   - Change the **Bundle Identifier** (`com.stevonko.ezble`) to one of your own, for example `com.yourname.ezble`.
+3. Connect your device, select it as the run destination and press **⌘R**.
+4. The first time, trust the developer certificate on the device: **Settings → General → VPN & Device Management**. Developer Mode must also be on (**Settings → Privacy & Security → Developer Mode**).
+
+From the command line:
+
+```bash
+xcodebuild -project EZBLE.xcodeproj -scheme EZBLE -destination 'id=<device-udid>' -allowProvisioningUpdates build
+```
+
+Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh.
+
+---
+
+## Using EZ BLE
+
+**Browser.** Type an address or a search in the address bar. The ⋯ menu has Open suffer.online, Scanner, Home, and switches for **Open suffer.online at launch** and **Ride picture-in-picture**.
+
+**Pairing.** When a page asks for a device, EZ BLE shows a chooser. Live devices are listed first, then the ones you used most recently, then the strongest signals; rows never jump while you're choosing.
+
+**App mode.** suffer.online opens full screen. The small round button in the safe area leaves app mode. It's hidden while a workout runs (while the page holds a wake lock).
+
+**Ride PiP.** Start a workout, then go to the Home Screen: the card floats out on its own. Return to EZ BLE and it goes away.
+
+**Zwift Click V2.** Close Zwift and Zwift Companion first, because the Click accepts one app at a time. Switch both controllers on, then pair **Zwift Click V2** in the web app (in suffer.online: Handlebar buttons → Pair). The LEDs go dark once connected; that's normal.
+
+| Click V2 button | OpenBikeControl action |
+|---|---|
+| B, or ↑ (left) | Harder |
+| +, or ↓ (left) | Easier |
+| A, or → (left) | Next |
+| Z, or ← (left) | Previous |
+| Y | Pause / resume |
+| − (left) | ERG on / off |
+
+The right controller always works. The left controller's buttons only send presses while an unlock granted by Zwift's servers is valid (renewed when the Zwift app uses the Click). EZ BLE doesn't sign in to Zwift, so the left buttons stop working once that unlock expires. The left controller still has to be on, because it carries the pair's connection.
+
+---
+
+## For web developers
+
+EZ BLE implements the standard [Web Bluetooth API](https://webbluetoothcg.github.io/web-bluetooth/). Code written for Chrome needs no changes. A few EZ BLE specifics:
+
+### Detecting EZ BLE
+
+The user agent ends with `EZBLE/<version>`. For more detail, use `window.EZBLE`:
+
+```js
+if (window.EZBLE) {
+  await EZBLE.ready;                 // resolves once the native side has answered
+  console.log(EZBLE.app, EZBLE.bridge); // app version, bridge protocol version
+}
+```
+
+| Member | What it does |
+|---|---|
+| `EZBLE.app`, `EZBLE.bridge` | App version and bridge protocol version (`null` until `ready` resolves) |
+| `EZBLE.ready` | A promise that resolves once the versions are known |
+| `EZBLE.onLog(fn)` | Subscribes to the native Bluetooth log (connects, GATT timings, errors), with backlog; returns an unsubscribe function |
+| `EZBLE.logs()` | The log entries received so far |
+| `EZBLE.setEdgeToEdge(true)` | Draws the page edge to edge in app mode. Call it once your layout pads with `env(safe-area-inset-*)` |
+| `EZBLE.openSettings()` | Opens EZ BLE's page in iOS Settings, for example when Bluetooth permission was denied |
+
+### Differences from Chrome
+- Only **secure top-level pages** get Bluetooth: HTTPS, or `http://localhost`. Iframes don't get `navigator.bluetooth`, and plain-HTTP pages are refused with `SecurityError`.
+- `requestDevice()` doesn't need a user gesture.
+- Descriptors aren't supported (`getDescriptor()` rejects with `NotSupportedError`).
+- `navigator.wakeLock` is provided by the app and works without a gesture. It's released when the page is hidden, as the spec requires.
+- `navigator.share()` / `canShare()` accept files and open the iOS share sheet.
+- While the app is in the background, notifications are held and only the latest value per characteristic is delivered on return.
+- A device that needs pairing (encryption) triggers the iOS pairing prompt on first access.
+
+---
+
+## How it works
+
+```
+ web page ──► WebBluetoothPolyfill (JS, injected at document start)
+                 │  window.webkit.messageHandlers.ezble  (request / reply)
+                 ▼
+          WebBluetoothBridge  ── per-site grants, device chooser, wake lock, share
+                 │
+                 ▼
+           BluetoothCore  ── one CBCentralManager, shared scan, GATT queue per device,
+                 │            timeouts, error mapping, background event holding
+                 ├──► CoreBluetooth ──► trainers, straps, remotes
+                 ├──► LiveTelemetry ──► RidePiP (sample-buffer picture-in-picture)
+                 └──► VirtualRemote ──► Zwift Click V2 pods (ZwiftClick.swift)
+```
+
+- **Polyfill → bridge.** Each call is a message to a `WKScriptMessageHandlerWithReply`. Events going the other way (notifications, disconnects, advertisements) are batched to the page at most every ~16 ms.
+- **One core for all web views.** The browser and app mode share one `CBCentralManager` and one link per peripheral.
+- **Grants.** A grant gives a site an opaque device id that maps to a CoreBluetooth identifier and a fingerprint: name, services and company ID. Grants are saved in `UserDefaults`. When iOS changes a device's identifier, the fingerprint finds the device again.
+- **Virtual remote.** `BluetoothCore` routes one fixed identifier to `VirtualRemote`. It shows up in the chooser whenever a Click pod advertises, and answers GATT calls as an OpenBikeControl remote. The Click session itself handles the handshake, keepalives, the idle reboot and decoding the button bitmap.
+
+---
+
+## Privacy and security
+
+- **No accounts, analytics or servers of its own.** EZ BLE only loads the sites you open. Device lists and logs stay on the device.
+- **Permissions:** Bluetooth (asked the first time a page requests a device, not at launch) and Add to Photos (only when a page saves an image).
+- **Background modes:**
+  - `bluetooth-central` keeps workout links up when you leave the app.
+  - `audio` is needed by iOS to start picture-in-picture automatically. EZ BLE plays no sound in the background; turn the card off in ⋯ → Ride picture-in-picture.
+- **Bridge hardening:** every message is checked to come from this web view's main frame, with an HTTPS (or localhost) origin. Devices are granted per origin and never shared between sites.
+- **Debug-only code:** Web Inspector, the console mirror and the demo modes are compiled into Debug builds only (`#if DEBUG`).
+
+Found a security problem? Please report it privately through GitHub's **Report a vulnerability** (Security tab) rather than in a public issue.
+
+---
+
+## Debugging and testing
+
+**Native log.** Debug builds write a line for every Bluetooth event to stderr:
+
+```bash
+xcrun devicectl device process launch --console --terminate-existing --device <udid> com.stevonko.ezble
+```
+
+The same log is available to the page through `EZBLE.onLog()`.
+
+**Launch arguments** (the first three exist in Debug builds only):
+
+| Argument | Effect |
+|---|---|
+| `-design-demo` | Walks the native screens in light and dark, saving screenshots to the app's Documents/design |
+| `-replay` | Replaces Bluetooth in app mode with a simulated FTMS trainer |
+| `-pip-demo` | Feeds a synthetic ride into the PiP card |
+| `-openAppModeAtLaunch <false/>` | Starts in the browser instead of app mode |
+
+**UI tests** (`EZBLEUITests`) run on a real device. `BrowserSearchCrashTests` covers a regression from tapping a page's text fields; `RidePiPTests` checks that the card floats when you go to the Home Screen.
+
+```bash
+xcodebuild test -project EZBLE.xcodeproj -scheme EZBLE -destination 'id=<device-udid>'
+```
+
+**Fake devices on a Mac.** Two small Mac apps act as Bluetooth peripherals, so features can be tested without hardware:
+
+- `Tools/MockButtons`: an OpenBikeControl handlebar remote.
+- `Tools/MockClick`: a Zwift Click V2 pod (found by name, since macOS can't advertise Zwift's company ID).
+
+Each has a README. You drive them by appending commands to a file, for example `echo "tap B" >> /tmp/mockclick.cmd`.
+
+---
+
+## Project layout
+
+| Path | What's there |
+|---|---|
+| `EZBLE/EZBLEApp.swift` | App entry; audio session, launch timing |
+| `EZBLE/BrowserView.swift` | The browser: address bar, ⋯ menu, device chooser UI |
+| `EZBLE/AppModeView.swift` | suffer.online app mode, web view factory, root view |
+| `EZBLE/WebBluetoothPolyfill.swift` | The injected JavaScript: `navigator.bluetooth`, `wakeLock`, `share`, `window.EZBLE` |
+| `EZBLE/WebBluetoothBridge.swift` | Message handler, per-site grants, device chooser model |
+| `EZBLE/BluetoothCore.swift` | CoreBluetooth: scanning, connections, GATT queue, timeouts, errors |
+| `EZBLE/WebPlatform.swift` | Link routing, sign-in, downloads, share sheet, legal pages |
+| `EZBLE/Lifecycle.swift` | Background and foreground handling, launch timeline, memory monitor |
+| `EZBLE/Telemetry.swift` | Native decoding of power, cadence, heart rate and ERG targets |
+| `EZBLE/RidePiP.swift` | The picture-in-picture ride card |
+| `EZBLE/ZwiftClick.swift` | Zwift Click V2 session and the virtual OpenBikeControl remote |
+| `EZBLE/ScanView.swift`, `PeripheralView.swift`, `CharacteristicView.swift`, `BLEManager.swift`, `PeripheralSession.swift` | The native Scanner |
+| `EZBLE/Track.swift` | Design tokens and shared components ("Velodrome Lines") |
+| `EZBLE/ReplayTrainer.swift`, `DesignDemo.swift` | Debug-only test modes |
+| `EZBLEUITests/` | UI tests that run on a real device |
+| `Tools/` | Mac fake devices for testing |
+| `video/` | Promo and developer videos (Remotion), see `video/README.md` |
+
+---
+
+## Documentation
+
+- [`PLAN.md`](PLAN.md): the roadmap and status, phase by phase, with what was verified on real hardware.
+- [`PRODUCT.md`](PRODUCT.md): who EZ BLE is for, and the product principles.
+- [`DESIGN.md`](DESIGN.md): the "Velodrome Lines" design system: colour as state, lap-board numerals, components.
+- [`video/README.md`](video/README.md): how the videos are built and rendered.
+
+---
+
+## Acknowledgements
+
+- [zwiftboard](https://github.com/thomaschampagne/zwiftboard) (MIT): its documented Zwift Click V2 protocol notes (handshake, keepalive, idle reboot, button bitmap) are the basis of `ZwiftClick.swift`.
+- [OpenBikeControl](https://github.com/OpenBikeControl/openbikecontrol-protocol) (MIT): the open handlebar-remote protocol EZ BLE speaks to web pages.
+- [suffer.online](https://suffer.online): the web app EZ BLE was built with and for.
+
+## Trademarks
+
+EZ BLE is an independent project. It isn't affiliated with, endorsed or sponsored by Zwift, Apple, Garmin, Decathlon or suffer.online. Zwift and Zwift Click are trademarks of Zwift, Inc. Other names are trademarks of their respective owners and are used only to describe compatibility.
+
+## License
+
+EZ BLE is released under the [MIT License](LICENSE).
+
+The trademarks above aren't covered by the license.
