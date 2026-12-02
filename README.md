@@ -10,10 +10,20 @@ It was built alongside [suffer.online](https://suffer.online), an indoor-cycling
 - Swift and SwiftUI, no third-party dependencies
 - Status: beta, installed from Xcode. Not on the App Store yet.
 
+## Videos
+
+| Promo (75 s) | For web developers (2 min) |
+|---|---|
+| [![EZ BLE promo video](docs/media/ezble-promo.jpg)](docs/media/ezble-promo.mp4) | [![EZ BLE developer demo video](docs/media/ezble-dev-demo.jpg)](docs/media/ezble-dev-demo.mp4) |
+| ▶ [Watch the promo](docs/media/ezble-promo.mp4): app mode, pairing, ERG, reconnect, picture-in-picture | ▶ [Watch the developer demo](docs/media/ezble-dev-demo.mp4): how the bridge works, detecting EZ BLE, grants, errors, the native log |
+
+Both are 1080p with captions. They're built in code from the app's design system; see [`video/`](video/README.md).
+
 ---
 
 ## Contents
 
+- [Videos](#videos)
 - [Features](#features)
 - [Build and run](#build-and-run)
 - [Using EZ BLE](#using-ez-ble)
