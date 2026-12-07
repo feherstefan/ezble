@@ -12,6 +12,8 @@ final class BrowserModel: NSObject {
 
     let space: Space
     let bridge: WebBluetoothBridge
+    /// Dev only: what the tools drawer shows for this page.
+    let devTools: DevTools?
     @ObservationIgnored let webView: WKWebView
 
     private(set) var address = ""
@@ -32,7 +34,11 @@ final class BrowserModel: NSObject {
         lastURLKey = "lastURL.\(space.rawValue)"
         let bridge = WebBluetoothBridge(space: space)
         self.bridge = bridge
-        webView = WebViewFactory.make(bridge: bridge, appMode: false)
+        let tools = space == .dev ? DevTools() : nil
+        devTools = tools
+        bridge.devTools = tools
+        webView = WebViewFactory.make(bridge: bridge, appMode: false, devTools: tools)
+        tools?.webView = webView
         super.init()
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -123,6 +129,10 @@ extension BrowserModel: WKNavigationDelegate, WKUIDelegate {
         bridge.pageWillChange()
     }
 
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        devTools?.pageChanged(to: webView.url)
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if let url = webView.url { UserDefaults.standard.set(url, forKey: lastURLKey) }
     }
@@ -164,18 +174,18 @@ struct BrowserView: View {
     let model: BrowserModel
     let onSelectMode: (Space) -> Void
     let onSettings: () -> Void
-    let onOpenScanner: () -> Void
     let onOpenInRide: (URL) -> Void
 
     @State private var addressText = ""
+    @State private var showTools = false
     @FocusState private var addressFocused: Bool
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 if model.space == .dev {
-                    // Dev's tools (the Scanner today, the tools drawer next) open from this badge.
-                    Button(action: onOpenScanner) {
+                    // Dev's tools drawer opens from this badge.
+                    Button { showTools.toggle() } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "wrench.and.screwdriver")
                                 .font(.caption.weight(.bold))
@@ -191,7 +201,7 @@ struct BrowserView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Dev tools")
-                    .accessibilityHint("Opens the Bluetooth tools")
+                    .accessibilityHint("Opens the Bluetooth inspector, console, network and site tools")
                 }
                 Button { model.webView.goBack() } label: { Image(systemName: "chevron.backward") }
                     .disabled(!model.canGoBack)
@@ -271,13 +281,17 @@ struct BrowserView: View {
         } message: {
             Text("The site can then ask to pair with a nearby device. You can change this in Settings.")
         }
-        .sheet(item: Binding(
-            get: { model.bridge.chooser },
-            set: { if $0 == nil { model.bridge.cancelChooser() } }
-        )) { chooser in
-            DeviceChooserView(chooser: chooser,
-                              onPick: { model.bridge.pick($0) },
-                              onCancel: { model.bridge.cancelChooser() })
+        // While the tools drawer is up, the device chooser is presented from the drawer instead
+        // (SwiftUI shows one sheet per view).
+        .deviceChooserSheet(model.bridge, enabled: !showTools)
+        .sheet(isPresented: $showTools) {
+            if let tools = model.devTools {
+                DevDrawer(model: model, tools: tools)
+                .presentationDetents([.medium, .large])
+                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                .presentationDragIndicator(.visible)
+                .deviceChooserSheet(model.bridge, enabled: true)
+            }
         }
     }
 }
@@ -429,5 +443,19 @@ struct DeviceChooserRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Pairs this device")
+    }
+}
+
+extension View {
+    /// The pairing sheet for a page's `requestDevice()`.
+    func deviceChooserSheet(_ bridge: WebBluetoothBridge, enabled: Bool) -> some View {
+        sheet(item: Binding(
+            get: { enabled ? bridge.chooser : nil },
+            set: { if $0 == nil { bridge.cancelChooser() } }
+        )) { chooser in
+            DeviceChooserView(chooser: chooser,
+                              onPick: { bridge.pick($0) },
+                              onCancel: { bridge.cancelChooser() })
+        }
     }
 }

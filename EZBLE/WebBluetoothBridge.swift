@@ -147,6 +147,10 @@ final class WebBluetoothBridge: NSObject {
     private(set) var edgeToEdge = false
 
     @ObservationIgnored weak var webView: WKWebView?
+    /// Dev mode: every call, notification and native event is recorded for the tools drawer.
+    @ObservationIgnored var devTools: DevTools?
+    /// "device|characteristic id" → UUID, learned from getCharacteristics, so the inspector can name them.
+    @ObservationIgnored private var characteristicUUIDs: [String: String] = [:]
     /// Presents the share sheet for navigator.share(); true if the rider completed it (WEB-08).
     @ObservationIgnored var shareHandler: ((ShareRequest) async -> Bool)?
     @ObservationIgnored private let core = BluetoothCore.shared
@@ -264,6 +268,52 @@ final class WebBluetoothBridge: NSObject {
         chooser.update(id: id, name: advertisement.name, rssi: advertisement.rssi, services: advertisement.services)
     }
 
+    // MARK: Inspector (Dev tools)
+
+    /// "fenix 7 · 2a37" for a device id and characteristic id.
+    private func label(_ device: String?, _ characteristic: String?) -> String {
+        let name = device.flatMap { grants[$0]?.name } ?? device.map { _ in "Device" } ?? ""
+        guard let device, let characteristic else { return name }
+        let uuid = characteristicUUIDs["\(device)|\(characteristic)"].map { BLEUUID.short(CBUUID(string: $0)) } ?? characteristic
+        return "\(name) · \(uuid)"
+    }
+
+    private func record(_ command: String, _ body: [String: Any], result: Any?, error: String?, started: Date) {
+        guard let devTools else { return }
+        let ms = Int(Date().timeIntervalSince(started) * 1000)
+        let device = body["device"] as? String
+        if command == "getCharacteristics", let device, let list = result as? [[String: Any]] {
+            for item in list {
+                if let id = item["id"] as? String, let uuid = item["uuid"] as? String { characteristicUUIDs["\(device)|\(id)"] = uuid }
+            }
+        }
+        var title = command
+        var detail = ""
+        switch command {
+        case "requestDevice":
+            let options = body["options"] as? [String: Any] ?? [:]
+            detail = (options["acceptAllDevices"] as? Bool == true) ? "acceptAllDevices" : DevTools.describe(options["filters"])
+            if let picked = (result as? [String: Any])?["name"] as? String { title += " → \(picked)" }
+        case "read", "write", "notify":
+            title += " " + label(device, body["characteristic"] as? String)
+            if command == "write", let value = (body["value"] as? String).flatMap({ Data(base64Encoded: $0) }) {
+                detail = DevTools.hex(value) + ((body["withResponse"] as? Bool) == false ? " · without response" : "")
+            } else if command == "read", let value = (result as? String).flatMap({ Data(base64Encoded: $0) }) {
+                detail = DevTools.hex(value)
+            } else if command == "notify" {
+                detail = (body["enable"] as? Bool) == false ? "stop" : "start"
+            }
+        case "getServices", "getCharacteristics":
+            title += " " + label(device, nil)
+            if let uuid = body["uuid"] as? String { detail = uuid }
+            if let list = result as? [Any] { detail += (detail.isEmpty ? "" : " · ") + "\(list.count) found" }
+        default:
+            if device != nil { title += " " + label(device, nil) }
+        }
+        if let error { detail = detail.isEmpty ? error : "\(detail) · \(error)" }
+        devTools.add(.bluetooth, error == nil ? .info : .error, tag: "call", title: title, detail: detail, ms: ms)
+    }
+
     // MARK: Site permission (Browse)
 
     /// The page went away while its prompt was open: nothing is saved, the request fails.
@@ -310,6 +360,26 @@ final class WebBluetoothBridge: NSObject {
     }
 
     private static let denied = WebBluetoothError.notAllowed("Bluetooth isn't allowed for this site. Change it in EZ BLE Settings.")
+
+    // MARK: Saved devices (Dev tools)
+
+    /// The devices the current page's site may use in this mode.
+    func savedDevices() -> [DeviceGrant] {
+        guard let site = webView?.url.flatMap({ $0.host != nil ? $0 : nil }),
+              let scheme = site.scheme, let host = site.host else { return [] }
+        let port = site.port.map { ":\($0)" } ?? ""
+        let origin = space.scope("\(scheme)://\(host)\(port)")
+        return grants.values.filter { $0.origin == origin }.sorted { ($0.name ?? "") < ($1.name ?? "") }
+    }
+
+    /// Like the page's own device.forget(): the page must ask for it again.
+    func forgetDevice(_ id: String) {
+        guard let granted = grants[id] else { return }
+        unwatch(id)
+        if pagePeripherals.remove(granted.peripheral) != nil { core.disconnect(granted.peripheral) }
+        grants[id] = nil
+        devTools?.add(.bluetooth, .warning, tag: "forget", title: granted.name ?? "Unnamed device", detail: "from the Dev tools")
+    }
 
     // MARK: Grants
 
@@ -416,15 +486,22 @@ final class WebBluetoothBridge: NSObject {
         case .value(let peripheral, let characteristic, let data):
             for grant in grants.values where grant.peripheral == peripheral && grant.origin == pageOrigin {
                 enqueue(["type": "value", "device": grant.id, "characteristic": characteristic, "value": data.base64EncodedString()])
+                devTools?.add(.bluetooth, tag: "notify", title: label(grant.id, characteristic), detail: DevTools.hex(data))
             }
         case .disconnected(let peripheral):
             pagePeripherals.remove(peripheral)
             for grant in grants.values where grant.peripheral == peripheral && grant.origin == pageOrigin {
                 enqueue(["type": "disconnected", "device": grant.id])
+                devTools?.add(.bluetooth, .warning, tag: "event", title: "\(grant.name ?? "Device") disconnected")
             }
         case .availability(let available):
             if pageReady { enqueue(["type": "availability", "value": available]) }
         case .log(let name, let fields):
+            if let devTools, name != "memory" {
+                let detail = fields.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+                devTools.add(.bluetooth, fields["error"] == nil ? .info : .error, tag: "native", title: name, detail: detail,
+                             ms: fields["ms"] as? Int)
+            }
             var entry = fields
             entry["ev"] = "ezble.\(name)"
             entry["t"] = Int(Date().timeIntervalSince(started) * 1000)
@@ -678,15 +755,19 @@ extension WebBluetoothBridge: WKScriptMessageHandlerWithReply {
         pageOrigin = origin
         let args = body.filter { $0.key != "cmd" && $0.key != "options" }.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: " ")
         Self.log("→ \(command) \(args)")
+        let started = Date()
         do {
             let result = try await handle(command, body, origin: origin, site: site)
             Self.log("← \(command) ok")
+            record(command, body, result: result, error: nil, started: started)
             return (result, nil)
         } catch let error as WebBluetoothError {
             Self.log("← \(command) \(error)")
+            record(command, body, result: nil, error: "\(error)", started: started)
             return (nil, "\(error)")
         } catch {
             Self.log("← \(command) error: \(error.localizedDescription)")
+            record(command, body, result: nil, error: "NetworkError: \(error.localizedDescription)", started: started)
             return (nil, "NetworkError: \(error.localizedDescription)")
         }
     }

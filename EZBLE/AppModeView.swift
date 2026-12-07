@@ -69,7 +69,7 @@ extension WKWebView {
 /// Builds the app's web views with the Web Bluetooth shim installed.
 @MainActor
 enum WebViewFactory {
-    static func make(bridge: WebBluetoothBridge, appMode: Bool) -> WKWebView {
+    static func make(bridge: WebBluetoothBridge, appMode: Bool, devTools: DevTools? = nil) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = bridge.space.dataStore // WEB-02: persistent, one per mode
         config.allowsInlineMediaPlayback = true
@@ -89,6 +89,12 @@ enum WebViewFactory {
         #endif
         scripts.addUserScript(WKUserScript(source: WebBluetoothPolyfill.source, injectionTime: .atDocumentStart,
                                            forMainFrameOnly: true, in: .page))
+        if let devTools {
+            // Dev only: console, errors and network requests for the tools drawer.
+            scripts.addUserScript(WKUserScript(source: DevConsoleScript.source, injectionTime: .atDocumentStart,
+                                               forMainFrameOnly: true, in: .page))
+            scripts.add(DevConsoleHandler(tools: devTools), contentWorld: .page, name: DevConsoleScript.handlerName)
+        }
         if appMode {
             scripts.addUserScript(WKUserScript(source: AppMode.touchScript, injectionTime: .atDocumentEnd,
                                                forMainFrameOnly: true, in: .page))
@@ -544,7 +550,6 @@ struct RootView: View {
     let modes: ModeController
     /// Built once the scene exists (see EZBLEApp for why the web views must not exist earlier).
     @State private var lifecycle: BackgroundCoordinator?
-    @State private var showScanner = false
     @State private var showSettings = false
 
     private var inRide: Bool { modes.current == .ride }
@@ -562,14 +567,7 @@ struct RootView: View {
             case .browse:
                 if let model = modes.browse { browser(model) }
             case .dev:
-                if let model = modes.dev {
-                    browser(model)
-                    if showScanner {
-                        ScanView(onClose: { withAnimation(.easeInOut(duration: 0.2)) { showScanner = false } },
-                                 onSelectMode: select, onSettings: { showSettings = true })
-                            .transition(.opacity)
-                    }
-                }
+                if let model = modes.dev { browser(model) }
             case .ride:
                 if let model = modes.ride {
                     // Leaving Ride goes straight back to Browse; the ⋯ menu there switches to anything else.
@@ -615,7 +613,6 @@ struct RootView: View {
         BrowserView(model: model,
                     onSelectMode: select,
                     onSettings: { showSettings = true },
-                    onOpenScanner: { withAnimation(.easeInOut(duration: 0.2)) { showScanner = true } },
                     onOpenInRide: { url in select(.ride, url: url) })
             .id(model.space) // Browse and Dev are separate pages, never one view reused
     }
@@ -623,7 +620,6 @@ struct RootView: View {
     private func select(_ space: Space) { select(space, url: nil) }
 
     private func select(_ space: Space, url: URL?) {
-        if space != .dev { showScanner = false }
         withAnimation(.easeInOut(duration: 0.25)) { modes.show(space, url: url) }
     }
 
@@ -645,15 +641,6 @@ struct RootView: View {
             try? await Task.sleep(for: .seconds(6.5))
             DesignDemo.snapshot("chooser-empty-\(suffix)")
             browser.bridge.hideDemoChooser()
-            try? await Task.sleep(for: .seconds(1))
-            select(.dev)
-            showScanner = true
-            try? await Task.sleep(for: .seconds(6))
-            DesignDemo.snapshot("scanner-\(suffix)")
-            NotificationCenter.default.post(name: .designDemoOpenDevice, object: nil)
-            try? await Task.sleep(for: .seconds(2.5))
-            DesignDemo.snapshot("scanner-device-\(suffix)")
-            NotificationCenter.default.post(name: .designDemoCloseDevice, object: nil)
             try? await Task.sleep(for: .seconds(1))
             select(.ride)
             guard let app = modes.ride else { continue }

@@ -2,12 +2,10 @@ import SwiftUI
 import UIKit
 import CoreBluetooth
 
+/// The Scanner, a tab of Dev's tools drawer: nearby devices with search, filters and Scan/Stop.
+/// Tapping a device opens its services and characteristics inside the drawer.
 struct ScanView: View {
     @Environment(BLEManager.self) private var ble
-    /// Back to Dev's browser.
-    let onClose: () -> Void
-    let onSelectMode: (Space) -> Void
-    let onSettings: () -> Void
     @State private var path: [UUID] = []
     @State private var search = ""
     @State private var sort: Sort = .signal
@@ -44,43 +42,51 @@ struct ScanView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            content
-                .navigationTitle("EZ BLE")
-                .navigationDestination(for: UUID.self) { PeripheralView(id: $0) }
-                .searchable(text: $search, prompt: "Name, UUID or maker")
-                .toolbar {
-                    // Navigation lives in the ⋯ menu (no tab bar), as in the browser.
-                    ToolbarItem(placement: .topBarLeading) {
-                        Menu {
-                            Button("Back to Dev browser", systemImage: "globe", action: onClose)
-                            Divider()
-                            ModeMenuItems(current: .dev, onSelect: onSelectMode, onSettings: onSettings)
-                        } label: {
-                            Label("More", systemImage: "ellipsis.circle")
-                        }
-                        .tint(Track.bandInk)
-                    }
-                    ToolbarItem { filterMenu }
-                    ToolbarItem(placement: .primaryAction) {
-                        Button(ble.isScanning ? "Stop" : "Scan") {
-                            ble.isScanning ? ble.stopScan() : ble.startScan()
-                        }
-                        .disabled(ble.bluetoothState != .poweredOn)
-                    }
-                }
-                // Back on the list: drop any connection made from the device screen and scan.
-                .onAppear {
-                    ble.disconnectAll()
-                    ble.startScan()
-                }
-                // Scan only while the list is on screen.
-                .onDisappear { ble.stopScan() }
-                .scannerBand("EZ BLE")
-                #if DEBUG
-                .onReceive(NotificationCenter.default.publisher(for: .designDemoOpenDevice)) { _ in path = [UUID()] }
-                .onReceive(NotificationCenter.default.publisher(for: .designDemoCloseDevice)) { _ in path = [] }
-                #endif
+            VStack(spacing: 0) {
+                controls
+                content
+            }
+            .background(Track.ground)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: UUID.self) { PeripheralView(id: $0) }
+            // Back on the list: drop any connection made from the device screen and scan.
+            .onAppear {
+                ble.disconnectAll()
+                ble.startScan()
+            }
+            // Scan only while the list is on screen.
+            .onDisappear { ble.stopScan() }
+            #if DEBUG
+            .onReceive(NotificationCenter.default.publisher(for: .designDemoOpenDevice)) { _ in path = [UUID()] }
+            .onReceive(NotificationCenter.default.publisher(for: .designDemoCloseDevice)) { _ in path = [] }
+            #endif
         }
+    }
+
+    private var controls: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Name, UUID or maker", text: $search)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 36)
+            .background(Track.lane, in: RoundedRectangle(cornerRadius: 8))
+            filterMenu
+                .labelStyle(.iconOnly)
+                .frame(minWidth: 44, minHeight: 44)
+            Button(ble.isScanning ? "Stop" : "Scan") {
+                ble.isScanning ? ble.stopScan() : ble.startScan()
+            }
+            .fontWeight(.semibold)
+            .frame(minHeight: 44)
+            .disabled(ble.bluetoothState != .poweredOn)
+        }
+        .tint(Track.stayer)
+        .padding(.horizontal)
+        .padding(.vertical, 6)
     }
 
     @ViewBuilder private var content: some View {
@@ -88,10 +94,12 @@ struct ScanView: View {
             ContentUnavailableView("Bluetooth unavailable",
                                    systemImage: "antenna.radiowaves.left.and.right.slash",
                                    description: Text(ble.bluetoothState.message))
+                .frame(maxHeight: .infinity)
         } else if rows.isEmpty {
             ContentUnavailableView(ble.isScanning ? "Scanning…" : "No devices",
                                    systemImage: "dot.radiowaves.left.and.right",
                                    description: Text(ble.isScanning ? "Nearby devices will appear here." : "Tap Scan to look for devices."))
+                .frame(maxHeight: .infinity)
         } else {
             List(rows) { peripheral in
                 NavigationLink(value: peripheral.id) {

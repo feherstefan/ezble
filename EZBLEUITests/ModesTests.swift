@@ -37,11 +37,16 @@ final class ModesTests: XCTestCase {
         app.buttons["Dev"].tap()
         XCTAssertTrue(app.buttons["Dev tools"].waitForExistence(timeout: 10), "Dev mode didn't open")
 
-        app.buttons["Dev tools"].tap() // the DEV badge opens the tools
-        XCTAssertTrue(app.navigationBars["EZ BLE"].waitForExistence(timeout: 10), "Scanner didn't open")
+        app.buttons["Dev tools"].tap() // the DEV badge opens the tools drawer
+        app.buttons["Scanner"].tap()   // the Scanner is a tab of the drawer
+        let scan = app.buttons.matching(NSPredicate(format: "label == 'Stop' OR label == 'Scan'")).firstMatch
+        XCTAssertTrue(scan.waitForExistence(timeout: 10), "Scanner tab didn't open")
+        sleep(3)
         shot(app, "scanner")
+        app.swipeDown(velocity: .fast) // close the drawer
+        sleep(1)
 
-        app.navigationBars["EZ BLE"].buttons["More"].tap()
+        app.buttons["More"].tap()
         app.buttons["Ride"].tap()
         let exit = app.buttons["Leave Ride"]
         XCTAssertTrue(exit.waitForExistence(timeout: 15), "Ride's exit button not found")
