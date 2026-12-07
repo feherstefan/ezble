@@ -174,13 +174,24 @@ struct BrowserView: View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
                 if model.space == .dev {
-                    Text("DEV")
-                        .font(.lapBoard(.caption))
+                    // Dev's tools (the Scanner today, the tools drawer next) open from this badge.
+                    Button(action: onOpenScanner) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "wrench.and.screwdriver")
+                                .font(.caption.weight(.bold))
+                            Text("DEV")
+                                .font(.lapBoard(.caption))
+                        }
                         .foregroundStyle(Track.bandInk)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 3)
+                        .padding(.horizontal, 7)
+                        .frame(minHeight: 28)
                         .background(Track.cote)
-                        .accessibilityLabel("Dev mode")
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dev tools")
+                    .accessibilityHint("Opens the Bluetooth tools")
                 }
                 Button { model.webView.goBack() } label: { Image(systemName: "chevron.backward") }
                     .disabled(!model.canGoBack)
@@ -204,9 +215,6 @@ struct BrowserView: View {
                 }
                 Menu {
                     Button("Home", systemImage: "house") { model.goHome() }
-                    if model.space == .dev {
-                        Button("Scanner", systemImage: "dot.radiowaves.left.and.right", action: onOpenScanner)
-                    }
                     Divider()
                     ModeMenuItems(current: model.space, onSelect: onSelectMode, onSettings: onSettings)
                 } label: {

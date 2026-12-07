@@ -108,7 +108,7 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
 
 **Modes.** The ⋯ menu lists Browse, Dev and Ride (the current one ticked) and Settings. In Ride, the small round button in the safe area goes straight back to Browse. Switching away from a mode closes its page; it reloads when you come back. Ride stays open during a workout.
 
-**Browse and Dev.** Type an address or a search in the address bar. In Dev, the ⋯ menu also opens the **Scanner**, and a DEV marker sits in the top bar.
+**Browse and Dev.** Type an address or a search in the address bar. In Dev, the **DEV** badge beside the address bar opens the tools (the Scanner for now).
 
 **Settings.** Where EZ BLE opens, which sites may use Bluetooth in Browse (swipe a site to reset it), and Ride picture-in-picture.
 

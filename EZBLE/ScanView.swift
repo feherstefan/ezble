@@ -76,7 +76,6 @@ struct ScanView: View {
                 // Scan only while the list is on screen.
                 .onDisappear { ble.stopScan() }
                 .scannerBand("EZ BLE")
-                .background(SearchFieldStyler())
                 #if DEBUG
                 .onReceive(NotificationCenter.default.publisher(for: .designDemoOpenDevice)) { _ in path = [UUID()] }
                 .onReceive(NotificationCenter.default.publisher(for: .designDemoCloseDevice)) { _ in path = [] }
@@ -183,41 +182,3 @@ extension View {
     }
 }
 
-/// Styles the Scanner's search field for the côte d'azur band: a light field and a band-ink placeholder
-/// (~70%, well above 4.5:1). SwiftUI's `.searchable` gives no handle on the placeholder colour.
-struct SearchFieldStyler: UIViewRepresentable {
-    func makeUIView(context: Context) -> StylerView { StylerView() }
-    func updateUIView(_ view: StylerView, context: Context) { view.restyleSoon() }
-
-    final class StylerView: UIView {
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            restyleSoon()
-        }
-
-        func restyleSoon() {
-            for delay in [0.0, 0.3, 1.0] {
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.restyle() }
-            }
-        }
-
-        private func restyle() {
-            guard let window else { return }
-            let ink = UIColor(hex: 0x121316)
-            for field in Self.searchFields(in: window) {
-                field.backgroundColor = UIColor.white.withAlphaComponent(0.85)
-                field.textColor = ink
-                field.tintColor = ink
-                field.leftView?.tintColor = ink.withAlphaComponent(0.7)
-                if let text = field.placeholder ?? field.attributedPlaceholder?.string {
-                    field.attributedPlaceholder = NSAttributedString(string: text, attributes: [.foregroundColor: ink.withAlphaComponent(0.7)])
-                }
-            }
-        }
-
-        private static func searchFields(in view: UIView) -> [UISearchTextField] {
-            if let field = view as? UISearchTextField { return [field] }
-            return view.subviews.flatMap { searchFields(in: $0) }
-        }
-    }
-}

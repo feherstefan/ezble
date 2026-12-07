@@ -18,7 +18,7 @@ final class ModesTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["How do you want to use it?"].waitForExistence(timeout: 10), "No chooser")
         shot(app, "chooser")
         app.buttons.containing(NSPredicate(format: "label CONTAINS 'Dev'")).firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Dev mode"].waitForExistence(timeout: 10), "Dev mode didn't open")
+        XCTAssertTrue(app.buttons["Dev tools"].waitForExistence(timeout: 10), "Dev mode didn't open")
         shot(app, "dev")
     }
 
@@ -28,17 +28,16 @@ final class ModesTests: XCTestCase {
         app.launch()
         let more = app.buttons["More"]
         XCTAssertTrue(more.waitForExistence(timeout: 10))
-        XCTAssertFalse(app.staticTexts["Dev mode"].exists, "Browse shouldn't show the Dev marker")
+        XCTAssertFalse(app.buttons["Dev tools"].exists, "Browse shouldn't show the Dev marker")
         shot(app, "browse")
 
         more.tap()
         XCTAssertTrue(app.buttons["Settings"].waitForExistence(timeout: 5))
         shot(app, "browse-menu")
         app.buttons["Dev"].tap()
-        XCTAssertTrue(app.staticTexts["Dev mode"].waitForExistence(timeout: 10), "Dev mode didn't open")
+        XCTAssertTrue(app.buttons["Dev tools"].waitForExistence(timeout: 10), "Dev mode didn't open")
 
-        app.buttons["More"].tap()
-        app.buttons["Scanner"].tap()
+        app.buttons["Dev tools"].tap() // the DEV badge opens the tools
         XCTAssertTrue(app.navigationBars["EZ BLE"].waitForExistence(timeout: 10), "Scanner didn't open")
         shot(app, "scanner")
 
@@ -51,7 +50,7 @@ final class ModesTests: XCTestCase {
 
         exit.tap() // straight back to Browse, no menu
         XCTAssertTrue(app.buttons["More"].waitForExistence(timeout: 10), "Leaving Ride didn't return to Browse")
-        XCTAssertFalse(app.staticTexts["Dev mode"].exists, "Leaving Ride should land in Browse, not Dev")
+        XCTAssertFalse(app.buttons["Dev tools"].exists, "Leaving Ride should land in Browse, not Dev")
         shot(app, "back-in-browse")
 
         app.buttons["More"].tap()
