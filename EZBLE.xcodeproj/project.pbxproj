@@ -293,7 +293,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "EZBLE-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "EZ BLE";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "EZ BLE connects to your smart trainer, heart-rate strap and other Bluetooth devices when a website asks for them.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "EZ BLE connects to your smart trainer, heart-rate strap and other Bluetooth devices when a website asks for them. In Dev mode it can also act as a Bluetooth test device.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -322,7 +322,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "EZBLE-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "EZ BLE";
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "EZ BLE connects to your smart trainer, heart-rate strap and other Bluetooth devices when a website asks for them.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "EZ BLE connects to your smart trainer, heart-rate strap and other Bluetooth devices when a website asks for them. In Dev mode it can also act as a Bluetooth test device.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

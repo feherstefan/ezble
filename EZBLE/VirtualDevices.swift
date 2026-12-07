@@ -224,6 +224,7 @@ final class VirtualAdapter {
 
     func remove(_ id: UUID) {
         if device(id)?.connected == true { drop(id) }
+        if VirtualPeripheral.shared.advertising == id { VirtualPeripheral.shared.stop() }
         devices.removeAll { $0.id == id }
         save()
     }
@@ -238,6 +239,7 @@ final class VirtualAdapter {
         guard let device = device(id) else { return }
         device.values[characteristic] = data
         revision += 1
+        VirtualPeripheral.shared.valueChanged(id, characteristic, data) // the iPhone, if it advertises this device
         if device.connected, device.notifying.contains(characteristic) {
             bridges.forEach { $0.bridge?.virtualValue(id, characteristic, data) }
         }
@@ -532,6 +534,7 @@ struct VirtualDeviceView: View {
     let deviceID: UUID
     @State private var adapter = VirtualAdapter.shared
     @State private var drafts: [String: String] = [:]
+    @State private var peripheral = VirtualPeripheral.shared
 
     var body: some View {
         let _ = adapter.revision
@@ -542,6 +545,29 @@ struct VirtualDeviceView: View {
                     if device.connected {
                         Button("Drop the connection", role: .destructive) { adapter.drop(deviceID) }
                     }
+                }
+                Section {
+                    Toggle("Advertise from this iPhone", isOn: Binding(
+                        get: { peripheral.advertising == deviceID },
+                        set: { $0 ? peripheral.start(deviceID) : peripheral.stop() }
+                    ))
+                    if peripheral.advertising == deviceID || !peripheral.status.isEmpty {
+                        if !peripheral.status.isEmpty { Text(peripheral.status).font(.footnote).foregroundStyle(.secondary) }
+                        if peripheral.advertising == deviceID {
+                            LabeledContent("Subscriptions", value: "\(peripheral.subscribers)")
+                            ForEach(peripheral.events.suffix(8).reversed()) { event in
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(event.date, format: .dateTime.hour().minute().second())
+                                        .font(.caption2.monospaced()).foregroundStyle(.secondary)
+                                    Text(event.text).font(.caption.monospaced())
+                                }
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Real Bluetooth")
+                } footer: {
+                    Text("Other phones, computers and apps can find this device and connect. iOS advertises only the name and service UUIDs (no manufacturer data), and only while EZ BLE is on screen.")
                 }
                 Section {
                     Toggle("Fail the next connect", isOn: faultBinding(\.failNextConnect))

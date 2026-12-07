@@ -118,6 +118,10 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
   - **Adding devices:** presets (heart-rate strap, smart trainer with an FTMS control point that answers commands, power meter, battery sensor) or a JSON description.
   - **Controlling them:** set any value, and notify if the page subscribed. Inject faults (fail the next connect, read or write; add latency; drop the connection) to test error handling.
   - **In the Inspector:** virtual traffic is marked.
+  - **Advertise from this iPhone:** any virtual device can be served over real Bluetooth, so other phones, computers and apps can find it, connect, read, write and subscribe. Values you set reach subscribers, and faults apply. iOS limits it:
+    - only the name and service UUIDs are advertised, with no manufacturer data;
+    - it advertises only while EZ BLE is on screen;
+    - Device Information and Battery are left out, because iOS serves its own.
 - **Console:** the page's console output, uncaught errors and unhandled rejections, and a command line that runs JavaScript in the page.
 - **Network:** the page's `fetch` and XHR requests, with status and duration.
 - **Site:** the address, the user agent, the devices this site may use in Dev (Forget), and clearing the site's Dev data.
@@ -283,6 +287,7 @@ xcodebuild test -project EZBLE.xcodeproj -scheme EZBLE -destination 'id=<device-
 
 - `Tools/MockButtons`: an OpenBikeControl handlebar remote.
 - `Tools/MockClick`: a Zwift Click V2 pod (found by name, since macOS can't advertise Zwift's company ID).
+- `Tools/CentralProbe`: the other side of **Advertise from this iPhone**. It finds a device by name, connects, reads every characteristic, subscribes and logs what arrives: `open Tools/CentralProbe/build/CentralProbe.app --stdout /tmp/probe.log --args "Virtual HR strap" 300`.
 
 Each has a README. You drive them by appending commands to a file, for example `echo "tap B" >> /tmp/mockclick.cmd`.
 
@@ -293,6 +298,7 @@ Each has a README. You drive them by appending commands to a file, for example `
 | Path | What's there |
 |---|---|
 | `EZBLE/EZBLEApp.swift` | App entry; audio session, launch timing |
+| `EZBLE/VirtualPeripheral.swift` | Dev: the iPhone advertises a virtual device as a real Bluetooth peripheral |
 | `EZBLE/VirtualDevices.swift` | Dev's fake adapter: virtual devices, presets, JSON, faults, the Virtual tab |
 | `EZBLE/DevTools.swift` | Dev's tools drawer: the Bluetooth inspector, console and network capture, site tools |
 | `EZBLE/Modes.swift` | The three modes, the mode controller, first-launch chooser, Settings, site permissions |

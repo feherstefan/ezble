@@ -166,4 +166,7 @@ EZ BLE has three modes: Browse, Dev and Ride, picked from the ⋯ menu. The full
   - **Faults:** fail the next connect, read or write; latency; disconnect.
   - **Page API:** `EZBLE.virtual` (enable, add, list, setValue, fault, remove), Dev only.
   - Verified end to end on the iPhone with Google's notifications sample: the page paired with a virtual strap and got a pushed value.
-- [ ] Stage 4b: the iPhone as a real peripheral (CBPeripheralManager GATT server, advertising name and service UUIDs only).
+- [x] Stage 4b, the iPhone as a real peripheral: "Advertise from this iPhone" on any virtual device.
+  - **How it works:** a CBPeripheralManager GATT server answers reads from the device's current values, takes writes (an FTMS control point replies), notifies subscribers when a value changes, and applies faults.
+  - **What iOS leaves out:** reserved services (Device Information, Battery, GAP, GATT) aren't published, because iOS serves its own. It advertises only in the foreground.
+  - **Verified with `Tools/CentralProbe` on a Mac:** it found "Virtual HR strap", connected and subscribed, got 140 bpm, then 99 bpm when it was set on the iPhone.
