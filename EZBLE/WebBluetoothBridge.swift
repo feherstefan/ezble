@@ -95,6 +95,10 @@ struct DeviceGrant: Codable {
     var services: Set<String>
     var fingerprint: Fingerprint?
     var lastUsed: Date?
+    /// False for a device picked under Browse's "Allow once": it lasts only for that visit
+    /// (security audit H2). Missing in grants saved before this existed, which were all kept.
+    var persistent: Bool?
+    var isPersistent: Bool { persistent ?? true }
 }
 
 /// The app's saved grants, shared by every web view's bridge.
@@ -115,7 +119,8 @@ enum GrantStore {
     static func load() -> [String: DeviceGrant] {
         guard let data = UserDefaults.standard.data(forKey: key),
               let list = try? JSONDecoder().decode([DeviceGrant].self, from: data) else { return [:] }
-        return Dictionary(uniqueKeysWithValues: list.map { ($0.id, $0) })
+        // "Allow once" devices never outlive the visit, even if the app was closed during it.
+        return Dictionary(uniqueKeysWithValues: list.filter(\.isPersistent).map { ($0.id, $0) })
     }
 
     static func save(_ grants: [String: DeviceGrant]) {
@@ -179,6 +184,12 @@ final class WebBluetoothBridge: NSObject {
     @ObservationIgnored private var permissionContinuation: CheckedContinuation<PermissionRequest.Answer, Never>?
     /// Sites given "Allow once": until this page is left or reloaded.
     @ObservationIgnored private var allowedOnce: Set<String> = []
+    /// EZBLE.virtual.enable() from the page: lasts until it navigates, never saved (security audit L1).
+    @ObservationIgnored private var pageVirtualOnly: Bool?
+    /// L2: one share sheet at a time, and no burst of Settings switches.
+    @ObservationIgnored private var sharing = false
+    @ObservationIgnored private var lastOpenSettings = Date.distantPast
+    static let maxShareBytes = 100_000_000 // base64 characters across all files
     @ObservationIgnored private var cancelledPrompt = false
     @ObservationIgnored private let started = Date()
 
@@ -273,7 +284,8 @@ final class WebBluetoothBridge: NSObject {
 
     private struct Routed { let result: Any? }
 
-    private var virtualOnly: Bool { space == .dev && VirtualAdapter.shared.virtualOnly }
+    /// The drawer's saved switch, unless this page called EZBLE.virtual.enable() on this visit (L1).
+    private var virtualOnly: Bool { space == .dev && (pageVirtualOnly ?? VirtualAdapter.shared.virtualOnly) }
 
     /// Dev's fake adapter. Virtual-only mode: the chooser and getDevices() list only virtual devices,
     /// and real ones are out of reach. A granted virtual device is always served by the adapter.
@@ -291,7 +303,7 @@ final class WebBluetoothBridge: NSObject {
         case "requestDevice":
             guard virtualOnly else { return nil }
             let (peripheral, name, services) = try await chooseVirtualDevice(body["options"] as? [String: Any] ?? [:], origin: origin)
-            return Routed(result: Self.describe(grant(origin: origin, peripheral: peripheral, name: name, services: services, fingerprint: nil)))
+            return Routed(result: Self.describe(grant(origin: origin, peripheral: peripheral, name: name, services: services, fingerprint: nil, persistent: true)))
         default:
             break
         }
@@ -303,7 +315,7 @@ final class WebBluetoothBridge: NSObject {
         let id = granted.peripheral
         switch command {
         case "connect":
-            try await adapter.connect(id)
+            try await adapter.connect(id, enabled: virtualOnly)
             granted.lastUsed = Date()
             grants[granted.id] = granted
             return Routed(result: nil)
@@ -324,17 +336,21 @@ final class WebBluetoothBridge: NSObject {
             return Routed(result: try adapter.services(id, allowed: granted.services, only: uuid))
         case "getCharacteristics":
             guard let service = body["service"] as? String else { throw WebBluetoothError.type("Missing service.") }
+            try await requireGranted(granted, service: service)
             return Routed(result: try adapter.characteristics(id, service: service, only: (body["uuid"] as? String).map { BLEUUID.canonical($0) }))
         case "read":
             guard let characteristic = body["characteristic"] as? String else { throw WebBluetoothError.type("Missing characteristic.") }
+            try await requireGranted(granted, characteristic: characteristic)
             return Routed(result: try await adapter.read(id, characteristic: characteristic).base64EncodedString())
         case "write":
             guard let characteristic = body["characteristic"] as? String,
                   let base64 = body["value"] as? String, let data = Data(base64Encoded: base64) else { throw WebBluetoothError.type("Invalid value.") }
+            try await requireGranted(granted, characteristic: characteristic)
             try await adapter.write(id, characteristic: characteristic, data: data)
             return Routed(result: nil)
         case "notify":
             guard let characteristic = body["characteristic"] as? String else { throw WebBluetoothError.type("Missing characteristic.") }
+            try await requireGranted(granted, characteristic: characteristic)
             try await adapter.setNotify(id, characteristic: characteristic, enabled: (body["enable"] as? Bool) ?? true)
             return Routed(result: nil)
         default:
@@ -453,8 +469,28 @@ final class WebBluetoothBridge: NSObject {
         permissionContinuation = nil
     }
 
-    private func isDenied(_ site: String) -> Bool {
-        space == .browse && SitePermissions.shared.decision(for: site) == .deny
+    /// M1: a service or characteristic id must belong to a service this site was granted. Ids are
+    /// predictable and shared per device, so without this a page could reach services it never asked for.
+    private func requireGranted(_ granted: DeviceGrant, service: String? = nil, characteristic: String? = nil) async throws {
+        let uuid: String?
+        if VirtualAdapter.shared.owns(granted.peripheral) {
+            uuid = VirtualAdapter.shared.serviceUUID(granted.peripheral, service: service, characteristic: characteristic)
+        } else {
+            uuid = await core.serviceUUID(granted.peripheral, service: service, characteristic: characteristic)
+        }
+        guard let uuid else {
+            throw WebBluetoothError.invalidState(characteristic != nil
+                ? "Characteristic is no longer valid. Remember to retrieve the characteristic again after reconnecting."
+                : "Service is no longer valid. Remember to retrieve the service again after reconnecting.")
+        }
+        guard granted.services.contains(uuid) else {
+            throw WebBluetoothError.security("Origin is not allowed to access the service. Tip: Add the service UUID to 'optionalServices' in requestDevice() options.")
+        }
+    }
+
+    /// Browse: the site is allowed right now. Dev and Ride never ask.
+    private func isAllowedNow(_ site: String) -> Bool {
+        space != .browse || allowedOnce.contains(site) || SitePermissions.shared.decision(for: site) == .allow
     }
 
     /// Browse asks the first time a site wants a device; Dev and Ride never ask.
@@ -507,9 +543,10 @@ final class WebBluetoothBridge: NSObject {
     // MARK: Grants
 
     private func grant(origin: String, peripheral: UUID, name: String?, services: Set<String>,
-                       fingerprint: Fingerprint?) -> DeviceGrant {
+                       fingerprint: Fingerprint?, persistent: Bool) -> DeviceGrant {
         if var existing = grants.values.first(where: { $0.origin == origin && $0.peripheral == peripheral }) {
             existing.services.formUnion(services)
+            if persistent { existing.persistent = true }
             if let name { existing.name = name }
             if let fingerprint { existing.fingerprint = fingerprint }
             existing.lastUsed = Date()
@@ -517,7 +554,8 @@ final class WebBluetoothBridge: NSObject {
             return existing
         }
         let new = DeviceGrant(id: Self.newDeviceID(), origin: origin, peripheral: peripheral, name: name,
-                              services: services, fingerprint: fingerprint, lastUsed: Date())
+                              services: services, fingerprint: fingerprint, lastUsed: Date(),
+                              persistent: persistent)
         grants[new.id] = new
         return new
     }
@@ -552,8 +590,12 @@ final class WebBluetoothBridge: NSObject {
         let peripheral = grant.peripheral
         let fingerprint = grant.fingerprint
         // Filter on the core queue so only this device's advertisements hop to the main thread.
+        // M2: another identifier with the same fingerprint is only followed once the saved one has gone
+        // quiet (iOS rotated it); while the real device is still heard, a copycat is ignored.
+        let core = self.core
         watchers[id] = core.addScanner { [weak self] advertisement in
-            guard advertisement.peripheral == peripheral || fingerprint?.matches(advertisement) == true else { return }
+            guard advertisement.peripheral == peripheral
+                    || (fingerprint?.matches(advertisement) == true && !core.isPresent(peripheral)) else { return }
             DispatchQueue.main.async {
                 MainActor.assumeIsolated { self?.watchSaw(id, advertisement) }
             }
@@ -592,6 +634,9 @@ final class WebBluetoothBridge: NSObject {
         cancelChooser()
         if permissionContinuation != nil { cancelPermission() }
         allowedOnce.removeAll()
+        if pageVirtualOnly == true, !VirtualAdapter.shared.virtualOnly { VirtualAdapter.shared.dropAll() }
+        pageVirtualOnly = nil
+        grants = grants.filter { $0.value.isPersistent } // H2: "Allow once" ends with the visit
         pageReady = false
         wakeLocks = 0
         edgeToEdge = false
@@ -702,7 +747,9 @@ final class WebBluetoothBridge: NSObject {
     /// `origin` is scoped to this bridge's mode (saved devices); `site` is the page's own origin.
     private func handle(_ command: String, _ body: [String: Any], origin: String, site: String) async throws -> Any? {
         if space == .dev, let routed = try await handleVirtual(command, body, origin: origin) { return routed.result }
-        if command != "availability" && command != "getDevices" && command != "requestDevice" && isDenied(site) {
+        // H2: in Browse every command but these needs the site allowed now ("Allow", or "Allow once"
+        // on this visit). A saved device alone is not enough: "Allow once" and Reset must end access.
+        if command != "availability" && command != "getDevices" && command != "requestDevice" && !isAllowedNow(site) {
             throw Self.denied
         }
         switch command {
@@ -711,7 +758,7 @@ final class WebBluetoothBridge: NSObject {
 
         case "getDevices":
             // BLE-06: from memory, never touching Bluetooth, so it's instant and prompts nothing.
-            if isDenied(site) { return [] as [[String: Any]] }
+            if !isAllowedNow(site) { return [] as [[String: Any]] }
             return grants.values
                 .filter { $0.origin == origin }
                 .sorted { ($0.lastUsed ?? .distantPast) > ($1.lastUsed ?? .distantPast) }
@@ -721,7 +768,10 @@ final class WebBluetoothBridge: NSObject {
             try await ensurePermission(site)
             try await core.ensurePoweredOn()
             let (peripheral, name, services, fingerprint) = try await chooseDevice(body["options"] as? [String: Any] ?? [:], origin: origin)
-            return Self.describe(grant(origin: origin, peripheral: peripheral, name: name, services: services, fingerprint: fingerprint))
+            if peripheral == VirtualRemote.id { await VirtualRemote.shared.openPairing() } // H1: the rider chose the Click
+            let persistent = space != .browse || SitePermissions.shared.decision(for: site) == .allow
+            return Self.describe(grant(origin: origin, peripheral: peripheral, name: name, services: services,
+                                       fingerprint: fingerprint, persistent: persistent))
 
         case "connect":
             var granted = try grant(body, origin: origin)
@@ -773,12 +823,14 @@ final class WebBluetoothBridge: NSObject {
         case "getCharacteristics":
             let granted = try grant(body, origin: origin)
             guard let service = body["service"] as? String else { throw WebBluetoothError.type("Missing service.") }
+            try await requireGranted(granted, service: service)
             let uuid = (body["uuid"] as? String).map { BLEUUID.canonical($0) }
             return try await core.characteristics(granted.peripheral, service: service, only: uuid)
 
         case "read":
             let granted = try grant(body, origin: origin)
             guard let characteristic = body["characteristic"] as? String else { throw WebBluetoothError.type("Missing characteristic.") }
+            try await requireGranted(granted, characteristic: characteristic)
             return try await core.read(granted.peripheral, characteristic: characteristic).base64EncodedString()
 
         case "write":
@@ -787,6 +839,7 @@ final class WebBluetoothBridge: NSObject {
                   let base64 = body["value"] as? String, let data = Data(base64Encoded: base64) else {
                 throw WebBluetoothError.type("Invalid value.")
             }
+            try await requireGranted(granted, characteristic: characteristic)
             try await core.write(granted.peripheral, characteristic: characteristic, data: data,
                                  withResponse: body["withResponse"] as? Bool)
             return nil
@@ -794,6 +847,7 @@ final class WebBluetoothBridge: NSObject {
         case "notify":
             let granted = try grant(body, origin: origin)
             guard let characteristic = body["characteristic"] as? String else { throw WebBluetoothError.type("Missing characteristic.") }
+            try await requireGranted(granted, characteristic: characteristic)
             try await core.setNotify(granted.peripheral, characteristic: characteristic,
                                      enabled: (body["enable"] as? Bool) ?? true)
             return nil
@@ -863,13 +917,25 @@ extension WebBluetoothBridge: WKScriptMessageHandlerWithReply {
             return (nil, nil)
         case "openSettings":
             // PP-08: EZ BLE's page in iOS Settings (Bluetooth permission), for the page's "Open Settings" button.
-            guard let url = URL(string: UIApplication.openSettingsURLString) else { return (false, nil) }
+            // L2: only while Bluetooth isn't allowed (its one purpose), and at most every 5 s.
+            guard CBManager.authorization == .denied || CBManager.authorization == .restricted else {
+                return (nil, "NotAllowedError: Bluetooth is already allowed for EZ BLE.")
+            }
+            guard Date().timeIntervalSince(lastOpenSettings) > 5,
+                  let url = URL(string: UIApplication.openSettingsURLString) else { return (false, nil) }
+            lastOpenSettings = Date()
             return (await UIApplication.shared.open(url), nil)
         case "virtual":
             // EZBLE.virtual: Dev's fake adapter, controlled by the page (automated tests).
             guard space == .dev else { return (nil, "NotSupportedError: Virtual devices are available in EZ BLE's Dev mode.") }
+            if body["op"] as? String == "enable" {
+                pageVirtualOnly = body["on"] as? Bool ?? true // this visit only; the drawer's switch stays as it is
+                if !virtualOnly { VirtualAdapter.shared.dropAll() }
+                devTools?.add(.bluetooth, tag: "virtual", title: "EZBLE.virtual.enable(\(pageVirtualOnly!))")
+                return (nil, nil)
+            }
             do {
-                let result = try VirtualAdapter.shared.handle(body)
+                let result = try VirtualAdapter.shared.handle(body, origin: origin)
                 devTools?.add(.bluetooth, tag: "virtual", title: "EZBLE.virtual.\(body["op"] as? String ?? "?")")
                 return (result, nil)
             } catch let error as WebBluetoothError {
@@ -880,8 +946,15 @@ extension WebBluetoothBridge: WKScriptMessageHandlerWithReply {
         case "share":
             // Handled before the request log below: file payloads can be tens of MB.
             guard let shareHandler else { return (nil, "NotAllowedError: Sharing isn't available here.") }
+            // L2: one share sheet at a time, a size limit, and the temporary copies removed afterwards.
+            guard !sharing else { return (nil, "InvalidStateError: A share is already in progress.") }
+            let size = (body["files"] as? [[String: Any]] ?? []).reduce(0) { $0 + (($1["data"] as? String)?.utf8.count ?? 0) }
+            guard size <= Self.maxShareBytes else { return (nil, "NotAllowedError: The files are too large to share.") }
+            sharing = true
+            defer { sharing = false }
             let request: ShareRequest
             do { request = try ShareRequest(body) } catch { return (nil, "\(error)") }
+            defer { request.removeFiles() }
             Self.log("share: \(request.files.map(\.lastPathComponent)) text=\(request.text != nil) url=\(request.url?.absoluteString ?? "-")")
             return await shareHandler(request) ? (nil, nil) : (nil, "AbortError: Share canceled.")
         default:

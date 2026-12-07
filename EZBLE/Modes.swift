@@ -176,7 +176,14 @@ final class SitePermissions {
     }
 
     func decision(for origin: String) -> Decision? { decisions[origin] }
-    func set(_ decision: Decision?, for origin: String) { decisions[origin] = decision }
+    /// Anything but "Allow" also removes the site's saved devices (security audit H2), so Reset and
+    /// "Don't allow" really end its access.
+    func set(_ decision: Decision?, for origin: String) {
+        decisions[origin] = decision
+        guard decision != .allow else { return }
+        let scoped = Space.browse.scope(origin)
+        GrantRegistry.shared.grants = GrantRegistry.shared.grants.filter { $0.value.origin != scoped }
+    }
 }
 
 /// What a page in Browse is waiting for: the rider's answer about Bluetooth for its site.
