@@ -38,7 +38,10 @@ final class ModesTests: XCTestCase {
         XCTAssertTrue(app.buttons["Dev tools"].waitForExistence(timeout: 10), "Dev mode didn't open")
 
         app.buttons["Dev tools"].tap() // the DEV badge opens the tools drawer
-        app.buttons["Scanner"].tap()   // the Scanner is a tab of the drawer
+        let scannerTab = app.buttons["Scanner"]
+        if !scannerTab.waitForExistence(timeout: 5) { app.buttons["Dev tools"].tap() }
+        XCTAssertTrue(scannerTab.waitForExistence(timeout: 5), "Drawer didn't open")
+        scannerTab.tap()               // the Scanner is a tab of the drawer
         let scan = app.buttons.matching(NSPredicate(format: "label == 'Stop' OR label == 'Scan'")).firstMatch
         XCTAssertTrue(scan.waitForExistence(timeout: 10), "Scanner tab didn't open")
         sleep(3)

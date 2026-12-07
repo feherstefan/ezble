@@ -155,4 +155,10 @@ EZ BLE has three modes: Browse, Dev and Ride, picked from the ⋯ menu. The full
   - **Site:** user agent, saved devices with Forget, clearing the site's data.
   - Logs export through the share sheet. Recording runs only in Dev.
   - Verified with DevToolsTests on the iPhone.
-- [ ] Next: Stage 3, the better Scanner (shared Bluetooth manager, decoded advertisements, filters, RSSI graph, descriptors, log export).
+- [x] Stage 3, the better Scanner. It runs on the shared `BluetoothCore`; the separate `CBCentralManager` is gone.
+  - **Core additions:** descriptors, live RSSI, connectable and service data in advertisements, and link queries.
+  - **Shared links:** a link a page opened is never closed by the Scanner, and devices a page holds show as Live.
+  - **Features:** search by service, a minimum-signal filter, decoded advertisements, the RSSI graph, plain readings of standard characteristics, descriptors, numeric write formats with a write-type choice, and session export.
+  - Verified with ScannerTests against a real device.
+- [ ] Not yet checked with hardware: opening the trainer in the Scanner while a page is riding with it (the page must stay connected).
+- [ ] Next: Stage 4, virtual devices (fake adapter first).

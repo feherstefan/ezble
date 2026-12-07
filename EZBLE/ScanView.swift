@@ -11,6 +11,8 @@ struct ScanView: View {
     @State private var sort: Sort = .signal
     @State private var hideUnnamed = false
     @State private var connectableOnly = false
+    /// Hide devices weaker than this (dBm); nil shows every signal.
+    @State private var minimumRSSI: Int?
 
     enum Sort: String, CaseIterable, Identifiable {
         case signal = "Signal", name = "Name"
@@ -21,11 +23,17 @@ struct ScanView: View {
         var list = Array(ble.peripherals.values)
         if hideUnnamed { list.removeAll { $0.name == nil } }
         if connectableOnly { list.removeAll { !$0.isConnectable } }
+        if let minimumRSSI { list.removeAll { $0.rssi < minimumRSSI && !ble.live.contains($0.id) } }
         if !search.isEmpty {
+            // Name, identifier, maker, or an advertised service (by name or UUID).
             list = list.filter {
                 $0.displayName.localizedCaseInsensitiveContains(search)
                     || $0.id.uuidString.localizedCaseInsensitiveContains(search)
                     || ($0.companyName?.localizedCaseInsensitiveContains(search) ?? false)
+                    || $0.serviceUUIDs.contains { uuid in
+                        uuid.uuidString.localizedCaseInsensitiveContains(search)
+                            || (uuid.friendlyName?.localizedCaseInsensitiveContains(search) ?? false)
+                    }
             }
         }
         switch sort {
@@ -67,7 +75,7 @@ struct ScanView: View {
         HStack(spacing: 10) {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Name, UUID or maker", text: $search)
+                TextField("Name, UUID, maker or service", text: $search)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
@@ -106,8 +114,9 @@ struct ScanView: View {
                     PeripheralRow(peripheral: peripheral)
                 }
                 .listRowSeparator(.hidden)
-                // Thin = out of reach (weak signal or not connectable), as the legend says.
-                .listRowBackground(Track.lane.lane(peripheral.rssi < -80 || !peripheral.isConnectable ? .faint : .available))
+                // Red = live (a page or the Scanner is connected); thin = out of reach, as the legend says.
+                .listRowBackground(Track.lane.lane(ble.live.contains(peripheral.id) ? .live
+                    : peripheral.rssi < -80 || !peripheral.isConnectable ? .faint : .available))
             }
             .listStyle(.plain)
             .listRowSpacing(8)
@@ -131,6 +140,13 @@ struct ScanView: View {
             }
             Toggle("Hide unnamed", isOn: $hideUnnamed)
             Toggle("Connectable only", isOn: $connectableOnly)
+            Picker("Signal", selection: $minimumRSSI) {
+                Text("Any signal").tag(Int?.none)
+                Text("Stronger than −90 dBm").tag(Int?.some(-90))
+                Text("Stronger than −80 dBm").tag(Int?.some(-80))
+                Text("Stronger than −70 dBm").tag(Int?.some(-70))
+                Text("Stronger than −60 dBm").tag(Int?.some(-60))
+            }
             Divider()
             Button("Clear list", role: .destructive) { ble.clear() }
         } label: {

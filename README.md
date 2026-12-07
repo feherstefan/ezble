@@ -110,7 +110,10 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
 
 **Browse and Dev.** Type an address or a search in the address bar. In Dev, the **DEV** badge beside the address bar opens the **tools drawer** for the page you're on. It opens at half height, so the page stays usable above it, and drags up to full height:
 - **Inspector:** a live log of every Web Bluetooth call the page makes (`requestDevice`, connect, discovery, reads, writes, notifications), with device and characteristic names, bytes in hex, timings and errors, plus native events such as scans and ATT operations.
-- **Scanner:** nearby BLE devices with search, filters and Scan/Stop; tap one for its services and characteristics, read, write and notify.
+- **Scanner:** nearby BLE devices, on the same Bluetooth core pages use, so opening a device never drops a page's connection; devices a page is connected to show as Live.
+  - **Finding devices:** search by name, UUID, maker or advertised service, and filter by signal strength or connectable only.
+  - **Device screen:** decoded advertisement (manufacturer payload, service data, TX power), a live signal graph for the last minute, max write size, and export of the whole session.
+  - **Characteristics:** plain readings of standard ones (battery, heart rate, power, cadence), descriptors, notifications, and writes as hex, text or little-endian numbers (UInt8 to Float32), with or without response.
 - **Console:** the page's console output, uncaught errors and unhandled rejections, and a command line that runs JavaScript in the page.
 - **Network:** the page's `fetch` and XHR requests, with status and duration.
 - **Site:** the address, the user agent, the devices this site may use in Dev (Forget), and clearing the site's Dev data.
