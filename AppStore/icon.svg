@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" fill="#8FCBE8"/>
+  <!-- A velodrome from above, its real markings in order from the inside: the black measurement line
+       (the infield edge), the red sprinters' line, the blue stayers' line further up the banking. -->
+  <rect x="28" y="64" width="200" height="128" rx="64" fill="#121316"/>
+  <rect x="42" y="78" width="172" height="100" rx="50" fill="none" stroke="#7FA2F5" stroke-width="7"/>
+  <rect x="56" y="92" width="144" height="72" rx="36" fill="none" stroke="#FF5A5F" stroke-width="7"/>
+  <rect x="72" y="108" width="112" height="40" rx="20" fill="#8FCBE8"/>
+</svg>

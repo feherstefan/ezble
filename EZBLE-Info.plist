@@ -17,6 +17,9 @@
 	<!-- Phase 4: https sign-in callbacks (ASWebAuthenticationSession) need the paid developer account,
 	     the webcredentials:suffer.online associated domain, and EZ BLE in suffer.online's AASA file.
 	     Until then, Google/Strava sign-in runs inside app mode. -->
+	<!-- Export compliance: EZ BLE uses only the system's HTTPS (exempt), no custom encryption. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>EZBLEHTTPSCallbacks</key>
 	<false/>
 	<!-- WEB-08: "Save Image" from the share sheet. -->
