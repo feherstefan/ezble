@@ -13,8 +13,11 @@ struct VirtualDeviceSpec: Codable, Identifiable, Equatable {
     var id = UUID()
     var name: String
     var services: [VirtualServiceSpec]
+    /// The Dev page (scoped origin) that added it through EZBLE.virtual; nil when made in the drawer.
+    /// A page may only control its own devices and the drawer's (security audit L1).
+    var owner: String?
 
-    enum CodingKeys: String, CodingKey { case id, name, services }
+    enum CodingKeys: String, CodingKey { case id, name, services, owner }
 
     init(id: UUID = UUID(), name: String, services: [VirtualServiceSpec]) {
         self.id = id
@@ -27,6 +30,7 @@ struct VirtualDeviceSpec: Codable, Identifiable, Equatable {
         id = (try? c.decode(UUID.self, forKey: .id)) ?? UUID()
         name = try c.decode(String.self, forKey: .name)
         services = try c.decode([VirtualServiceSpec].self, forKey: .services)
+        owner = try? c.decode(String.self, forKey: .owner)
     }
 
     /// Parses and checks a JSON description. Throws a message fit to show.
@@ -186,7 +190,7 @@ final class VirtualAdapter {
     var virtualOnly: Bool = UserDefaults.standard.bool(forKey: VirtualAdapter.enabledKey) {
         didSet {
             UserDefaults.standard.set(virtualOnly, forKey: Self.enabledKey)
-            if !virtualOnly { for device in devices where device.connected { drop(device.id) } }
+            if !virtualOnly { dropAll() }
         }
     }
 
@@ -211,7 +215,19 @@ final class VirtualAdapter {
     }
 
     func owns(_ id: UUID) -> Bool { devices.contains { $0.id == id } }
+
+    /// Ends every virtual connection (virtual devices turned off for the page, or the page left).
+    func dropAll() { for device in devices where device.connected { drop(device.id) } }
     func device(_ id: UUID) -> Device? { devices.first { $0.id == id } }
+
+    /// The service UUID a page-facing service ("vsN") or characteristic ("vcN_M") id belongs to (audit M1).
+    func serviceUUID(_ id: UUID, service: String? = nil, characteristic: String? = nil) -> String? {
+        guard let device = device(id) else { return nil }
+        if let characteristic { return device.characteristic(characteristic).map { BLEUUID.canonical($0.0.uuid) } }
+        guard let service, service.hasPrefix("vs"), let s = Int(service.dropFirst(2)),
+              device.spec.services.indices.contains(s) else { return nil }
+        return BLEUUID.canonical(device.spec.services[s].uuid)
+    }
 
     @discardableResult
     func add(_ spec: VirtualDeviceSpec) -> UUID {
@@ -266,8 +282,10 @@ final class VirtualAdapter {
         return device
     }
 
-    func connect(_ id: UUID) async throws {
-        guard virtualOnly, let device = device(id) else { throw WebBluetoothError.network("Bluetooth Device is no longer in range.") }
+    /// `enabled`: virtual devices are on for the calling page (the saved switch, or the page's own
+    /// EZBLE.virtual.enable() for this visit).
+    func connect(_ id: UUID, enabled: Bool) async throws {
+        guard enabled, let device = device(id) else { throw WebBluetoothError.network("Bluetooth Device is no longer in range.") }
         await wait(device)
         if device.faults.failNextConnect {
             device.faults.failNextConnect = false
@@ -374,26 +392,39 @@ final class VirtualAdapter {
 
     // MARK: Page API (window.EZBLE.virtual)
 
-    func handle(_ body: [String: Any]) throws -> Any? {
+    static let maxDevicesPerPage = 16
+    static let maxDescriptionBytes = 64 * 1024
+
+    /// `origin`: the calling page's scoped origin. "enable" is handled by the page's bridge (it lasts
+    /// for that visit only), so a page can never change the drawer's saved switch.
+    func handle(_ body: [String: Any], origin: String) throws -> Any? {
+        func visible(_ device: Device) -> Bool { device.spec.owner == nil || device.spec.owner == origin }
         func deviceID() throws -> UUID {
-            guard let text = body["id"] as? String, let id = UUID(uuidString: text), owns(id) else {
+            guard let text = body["id"] as? String, let id = UUID(uuidString: text),
+                  let device = device(id), visible(device) else {
                 throw WebBluetoothError.notFound("No virtual device with that id.")
             }
             return id
         }
         switch body["op"] as? String {
-        case "enable":
-            virtualOnly = body["on"] as? Bool ?? true
-            return nil
         case "add":
             guard let json = body["spec"] as? String else { throw WebBluetoothError.type("Missing device description.") }
-            do { return add(try VirtualDeviceSpec.parse(json)).uuidString }
+            guard json.utf8.count <= Self.maxDescriptionBytes else { throw WebBluetoothError.type("Device description is too large.") }
+            guard devices.filter({ $0.spec.owner == origin }).count < Self.maxDevicesPerPage else {
+                throw WebBluetoothError.quota("This page already has \(Self.maxDevicesPerPage) virtual devices. Remove some first.")
+            }
+            do {
+                var spec = try VirtualDeviceSpec.parse(json)
+                spec.id = UUID()      // never a page-chosen id
+                spec.owner = origin
+                return add(spec).uuidString
+            }
             catch let error as VirtualError { throw WebBluetoothError.type(error.description) }
         case "remove":
             remove(try deviceID())
             return nil
         case "list":
-            return devices.map { ["id": $0.id.uuidString, "name": $0.spec.name, "connected": $0.connected] as [String: Any] }
+            return devices.filter(visible).map { ["id": $0.id.uuidString, "name": $0.spec.name, "connected": $0.connected] as [String: Any] }
         case "setValue":
             let id = try deviceID()
             guard let service = body["service"] as? String, let characteristic = body["characteristic"] as? String,

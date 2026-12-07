@@ -173,7 +173,7 @@ if (window.EZBLE) {
 | `EZBLE.onLog(fn)` | Subscribes to the native Bluetooth log (connects, GATT timings, errors), with backlog; returns an unsubscribe function |
 | `EZBLE.logs()` | The log entries received so far |
 | `EZBLE.setEdgeToEdge(true)` | Draws the page edge to edge in app mode. Call it once your layout pads with `env(safe-area-inset-*)` |
-| `EZBLE.openSettings()` | Opens EZ BLE's page in iOS Settings, for example when Bluetooth permission was denied |
+| `EZBLE.openSettings()` | Opens EZ BLE's page in iOS Settings while Bluetooth permission is denied (otherwise it rejects with `NotAllowedError`) |
 | `EZBLE.virtual` | Dev mode only: drive virtual devices from a test script (below) |
 
 ### Virtual devices from JavaScript (Dev mode)
@@ -181,7 +181,7 @@ if (window.EZBLE) {
 Automated tests can run against virtual devices instead of hardware:
 
 ```js
-await EZBLE.virtual.enable(true); // pages in Dev now see only virtual devices
+await EZBLE.virtual.enable(true); // this page now sees only virtual devices, until it navigates
 const id = await EZBLE.virtual.add({
   name: 'Test HR',
   services: [{ uuid: '180d', characteristics: [
@@ -198,19 +198,19 @@ await EZBLE.virtual.enable(false);
 
 | Method | What it does |
 |---|---|
-| `enable(on)` | Turns "virtual devices only" on or off for Dev |
-| `add(description)` | Adds a device and resolves with its id. The description takes UUIDs (16-bit, 32-bit or 128-bit) and hex values. Properties: `read`, `write`, `writeWithoutResponse`, `notify`, `indicate` |
-| `list()` | Lists the virtual devices, with `id`, `name` and `connected` |
+| `enable(on)` | Turns "virtual devices only" on or off for this page until it navigates. The saved setting is the switch in the Virtual tab, which pages can't change |
+| `add(description)` | Adds a device and resolves with its id. Up to 16 per site, 64 KB each. The description takes UUIDs (16-bit, 32-bit or 128-bit) and hex values. Properties: `read`, `write`, `writeWithoutResponse`, `notify`, `indicate` |
+| `list()` | Lists the devices this site added and those made in the Virtual tab, with `id`, `name` and `connected` |
 | `setValue(id, service, characteristic, value)` | Sets a value, given as bytes, a typed array, an `ArrayBuffer` or hex, and notifies if subscribed |
 | `fault(id, options)` | `failNextConnect`, `failNextRead`, `failNextWrite` (once each), `latencyMs`, `disconnect: true` |
 | `remove(id)` | Removes a device |
 
-Virtual devices are saved between launches; their values reset to the description. Outside Dev, these calls reject with `NotSupportedError`.
+Virtual devices are saved between launches; their values reset to the description. A site can only see and control the devices it added and the ones made in the Virtual tab. Outside Dev, these calls reject with `NotSupportedError`.
 
 ### Differences from Chrome
 - Only **secure top-level pages** get Bluetooth: HTTPS, or `http://localhost`. Iframes don't get `navigator.bluetooth`, and plain-HTTP pages are refused with `SecurityError`.
 - `requestDevice()` doesn't need a user gesture.
-- In Browse mode, the first `requestDevice()` from a site asks the rider first. "Don't allow" rejects with `NotAllowedError`, and `getDevices()` then returns an empty list.
+- In Browse mode, the first `requestDevice()` from a site asks the rider first. "Don't allow" rejects with `NotAllowedError`, and `getDevices()` then returns an empty list. A device picked after "Allow once" is only available for that visit; resetting a site in Settings also removes its saved devices.
 - Descriptors aren't supported (`getDescriptor()` rejects with `NotSupportedError`).
 - `navigator.wakeLock` is provided by the app and works without a gesture. It's released when the page is hidden, as the spec requires.
 - `navigator.share()` / `canShare()` accept files and open the iOS share sheet.

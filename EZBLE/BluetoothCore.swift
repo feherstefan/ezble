@@ -16,6 +16,7 @@ struct WebBluetoothError: Error, CustomStringConvertible {
     static func notAllowed(_ m: String) -> Self { .init(name: "NotAllowedError", message: m) }
     static func timeout(_ m: String) -> Self { .init(name: "TimeoutError", message: m) }
     static func type(_ m: String) -> Self { .init(name: "TypeError", message: m) }
+    static func quota(_ m: String) -> Self { .init(name: "QuotaExceededError", message: m) }
 
     static let disconnected = network("GATT Server is disconnected. Cannot perform GATT operations. (Re)connect first with `device.gatt.connect`.")
 
@@ -90,10 +91,13 @@ struct Fingerprint: Codable, Equatable {
     }
 
     /// Names usually carry a serial suffix (VANRYSEL-HT-f695, KICKR CORE 1A2B), so an exact name match
-    /// plus the same maker is a strong signal. No name, no match.
+    /// plus the same maker is a strong signal. No name, no match. A saved maker must be advertised, and
+    /// when both list services they must share one (security audit M2: a copied name alone isn't enough).
+    /// Names can still be copied, so callers only move to a new identifier when the old one has gone quiet.
     func matches(_ advertisement: Advertisement) -> Bool {
         guard let name, !name.isEmpty, advertisement.name == name else { return false }
-        if let company, let other = advertisement.companyID, company != other { return false }
+        if let company, advertisement.companyID != company { return false }
+        if !services.isEmpty, !advertisement.services.isEmpty, advertisement.services.isDisjoint(with: services) { return false }
         return true
     }
 }
@@ -362,6 +366,13 @@ final class BluetoothCore: NSObject, @unchecked Sendable {
         }
     }
 
+    /// Heard in the last `seconds`, or connected. Call on the core queue (scanner handlers run there).
+    func isPresent(_ id: UUID, within seconds: TimeInterval = 30) -> Bool {
+        dispatchPrecondition(condition: .onQueue(queue))
+        if links[id]?.established == true || systemConnected.contains(id) { return true }
+        return lastSeen[id].map { Date().timeIntervalSince($0) < seconds } ?? false
+    }
+
     /// PP-03: finds the peripheral for a saved device. Uses the saved identifier when the device was heard
     /// recently or is connected to the iPhone; otherwise scans up to 3 s for that identifier or, failing that,
     /// a single device with the same fingerprint. Two equal matches are never resolved by guessing.
@@ -576,6 +587,23 @@ final class BluetoothCore: NSObject, @unchecked Sendable {
                 link.discoveredServiceUUIDs.formUnion(list.map(\.uuid))
                 done(.success(list.map { ["id": link.id(for: $0, prefix: "s"), "uuid": BLEUUID.canonical($0.uuid)] }))
             })
+        }
+    }
+
+    /// The service UUID a page-facing service or characteristic id belongs to on this link. Ids are
+    /// shared by everyone using the link (pages, the Scanner, the Click), so the bridge checks this
+    /// against the site's granted services before every operation (security audit M1).
+    func serviceUUID(_ id: UUID, service: String? = nil, characteristic: String? = nil) async -> String? {
+        if id == VirtualRemote.id {
+            let ids: Set<String> = [VirtualRemote.serviceID, VirtualRemote.buttonID, VirtualRemote.hapticID, VirtualRemote.appInfoID]
+            return (service ?? characteristic).flatMap { ids.contains($0) ? OBC.service : nil }
+        }
+        return await withCheckedContinuation { continuation in
+            queue.async {
+                let link = self.links[id]
+                let found = characteristic.flatMap { link?.characteristic($0)?.service } ?? service.flatMap { link?.service($0) }
+                continuation.resume(returning: found.map { BLEUUID.canonical($0.uuid) })
+            }
         }
     }
 

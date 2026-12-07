@@ -109,6 +109,12 @@ struct ShareRequest {
     }
 
     var items: [Any] { files as [Any] + [text as Any?, url as Any?].compactMap { $0 } }
+
+    /// The temporary folder this share wrote, once the sheet is done with it.
+    func removeFiles() {
+        guard let folder = files.first?.deletingLastPathComponent() else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
 }
 
 private extension String {

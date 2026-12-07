@@ -85,6 +85,8 @@ enum ZwiftClick {
     }
 
     /// The pressed-button bitmap in a 0x23 frame, or nil for other frames.
+    /// The frame comes from a Bluetooth device, so every length is checked against what's left:
+    /// a hostile length (up to 2^64 − 1) must end the parse, never trap (security audit H1).
     static func pressed(_ frame: Data) -> UInt32? {
         let b = [UInt8](frame)
         guard b.first == 0x23 else { return nil }
@@ -92,7 +94,7 @@ enum ZwiftClick {
         func varint() -> UInt64? {
             var x: UInt64 = 0
             var shift: UInt64 = 0
-            while i < b.count, shift < 70 {
+            while i < b.count, shift < 64 {
                 let c = b[i]; i += 1
                 x |= UInt64(c & 0x7F) << shift
                 if c < 0x80 { return x }
@@ -100,17 +102,20 @@ enum ZwiftClick {
             }
             return nil
         }
+        func skip(_ n: UInt64) -> Bool {
+            guard n <= UInt64(b.count - i) else { return false }
+            i += Int(n)
+            return true
+        }
         while i < b.count {
             guard let tag = varint() else { return nil }
             switch tag & 7 {
             case 0:
                 guard let value = varint() else { return nil }
                 if tag >> 3 == 1 { return ~UInt32(truncatingIfNeeded: value) } // 0 = pressed
-            case 1: i += 8
-            case 2:
-                guard let length = varint() else { return nil }
-                i += Int(length)
-            case 5: i += 4
+            case 1: guard skip(8) else { return nil }
+            case 2: guard let length = varint(), skip(length) else { return nil }
+            case 5: guard skip(4) else { return nil }
             default: return nil
             }
         }
@@ -171,6 +176,12 @@ actor VirtualRemote {
     private var waiters: [CheckedContinuation<Void, Error>] = []
     private var keepalive: Task<Void, Never>?
     private var noPodsSince: Date?
+    /// Pods the rider paired (security audit H1). Only these reconnect on their own; a new pod is
+    /// adopted only while pairing is open, and only with Zwift's company ID (a name is easy to copy).
+    private static let pairedKey = "ezble.click.pods.v1"
+    private static let maxPods = 2
+    private var paired: Set<UUID> = Set((UserDefaults.standard.stringArray(forKey: VirtualRemote.pairedKey) ?? []).compactMap(UUID.init))
+    private var pairingUntil: Date?
 
     private let inputs: AsyncStream<Input>
     private let feed: AsyncStream<Input>.Continuation
@@ -292,12 +303,34 @@ actor VirtualRemote {
     }
 
     private func sighted(_ advertisement: Advertisement) {
-        let side = ZwiftClick.side(advertisement)
-        if side != .unknown { sides[advertisement.peripheral] = side }
-        guard wanted, pods[advertisement.peripheral] == nil, !connecting.contains(advertisement.peripheral) else { return }
-        connecting.insert(advertisement.peripheral)
         let id = advertisement.peripheral
+        let known = paired.contains(id)
+        // Unpaired: only with Zwift's company ID, and only while pairing is open (first use counts).
+        guard known || (advertisement.companyID == ZwiftClick.companyID && pairingOpen) else { return }
+        let side = ZwiftClick.side(advertisement)
+        if side != .unknown { sides[id] = side }
+        guard wanted, pods[id] == nil, !connecting.contains(id),
+              pods.count + connecting.count < Self.maxPods else { return }
+        connecting.insert(id)
         Task { await self.connectPod(id) }
+    }
+
+    /// Open while the rider has just picked the remote in a device chooser, or before any pod was ever paired.
+    private var pairingOpen: Bool {
+        paired.isEmpty || (pairingUntil.map { $0 > Date() } ?? false)
+    }
+
+    /// The rider picked "Zwift Click V2" in a chooser: new pods may pair for the next minute.
+    func openPairing() {
+        pairingUntil = Date().addingTimeInterval(60)
+        core.log("click.pairing", [:])
+    }
+
+    private func remember(_ id: UUID) {
+        guard !paired.contains(id) else { return }
+        paired.insert(id)
+        if paired.count > 4, let old = paired.first(where: { pods[$0] == nil }) { paired.remove(old) } // a replaced pair, at most
+        UserDefaults.standard.set(paired.map(\.uuidString), forKey: Self.pairedKey)
     }
 
     private func connectPod(_ id: UUID) async {
@@ -333,6 +366,7 @@ actor VirtualRemote {
             }
             guard wanted, pods[id] === pod else { core.disconnect(id); return }
             pod.ready = true
+            remember(id)
             pod.lastFrame = Date()
             noPodsSince = nil
             core.log("click.pod.ready", ["side": side.rawValue])
