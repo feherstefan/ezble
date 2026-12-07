@@ -97,8 +97,9 @@ final class VirtualDevicesTests: XCTestCase {
         fault.switches.firstMatch.exists ? fault.switches.firstMatch.tap() : fault.tap()
         sleep(1)
         XCTAssertEqual(fault.value as? String, "1", "The fault switch didn't turn on")
-        XCTAssertTrue(app.staticTexts["Indoor Bike Data"].exists || app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Indoor Bike'")).firstMatch.exists,
-                      "Trainer characteristics not named")
+        let indoorBike = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Indoor Bike'")).firstMatch
+        for _ in 0..<4 where !indoorBike.exists { app.swipeUp() } // below Real Bluetooth and Faults
+        XCTAssertTrue(indoorBike.exists, "Trainer characteristics not named")
         shot(app, "virtual-device")
     }
 
