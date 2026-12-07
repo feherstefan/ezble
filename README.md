@@ -106,7 +106,7 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
 
 ## Using EZ BLE
 
-**Modes.** The ⋯ menu lists Browse, Dev and Ride (the current one ticked) and Settings. In Ride, the small round button in the safe area opens the same list. Switching away from a mode closes its page; it reloads when you come back. Ride stays open during a workout.
+**Modes.** The ⋯ menu lists Browse, Dev and Ride (the current one ticked) and Settings. In Ride, the small round button in the safe area goes straight back to Browse. Switching away from a mode closes its page; it reloads when you come back. Ride stays open during a workout.
 
 **Browse and Dev.** Type an address or a search in the address bar. In Dev, the ⋯ menu also opens the **Scanner**, and a DEV marker sits in the top bar.
 
@@ -114,7 +114,7 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
 
 **Pairing.** When a page asks for a device, EZ BLE shows a chooser. Live devices are listed first, then the ones you used most recently, then the strongest signals; rows never jump while you're choosing.
 
-**Ride.** suffer.online opens full screen. The round button that switches modes is hidden while a workout runs (while the page holds a wake lock).
+**Ride.** suffer.online opens full screen. The round button that goes back to Browse is hidden while a workout runs (while the page holds a wake lock).
 
 **Ride PiP.** Start a workout, then go to the Home Screen: the card floats out on its own. Return to EZ BLE and it goes away.
 

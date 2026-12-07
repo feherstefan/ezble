@@ -44,16 +44,15 @@ final class ModesTests: XCTestCase {
 
         app.navigationBars["EZ BLE"].buttons["More"].tap()
         app.buttons["Ride"].tap()
-        let exit = app.buttons["Switch mode"]
+        let exit = app.buttons["Leave Ride"]
         XCTAssertTrue(exit.waitForExistence(timeout: 15), "Ride's exit button not found")
         sleep(3)
         shot(app, "ride")
 
-        exit.tap()
-        XCTAssertTrue(app.buttons["Browse"].waitForExistence(timeout: 5), "Ride's mode menu didn't open")
-        shot(app, "ride-menu")
-        app.buttons["Browse"].tap()
-        XCTAssertTrue(app.buttons["More"].waitForExistence(timeout: 10), "Back to Browse failed")
+        exit.tap() // straight back to Browse, no menu
+        XCTAssertTrue(app.buttons["More"].waitForExistence(timeout: 10), "Leaving Ride didn't return to Browse")
+        XCTAssertFalse(app.staticTexts["Dev mode"].exists, "Leaving Ride should land in Browse, not Dev")
+        shot(app, "back-in-browse")
 
         app.buttons["More"].tap()
         app.buttons["Settings"].tap()

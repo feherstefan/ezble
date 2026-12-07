@@ -487,8 +487,8 @@ struct ExitButton: View {
                 .tint(Track.bandInk)
                 .opacity(faded ? 0.4 : 1)
                 .position(position(in: full.size))
-                .accessibilityLabel("Switch mode")
-                .accessibilityHint("Shows Browse, Dev and Ride")
+                .accessibilityLabel("Leave Ride")
+                .accessibilityHint("Goes back to Browse")
             }
             .ignoresSafeArea()
         }
@@ -546,7 +546,6 @@ struct RootView: View {
     @State private var lifecycle: BackgroundCoordinator?
     @State private var showScanner = false
     @State private var showSettings = false
-    @State private var showModeMenu = false
 
     private var inRide: Bool { modes.current == .ride }
     /// FS-03: a held wake lock means a workout is running.
@@ -573,7 +572,8 @@ struct RootView: View {
                 }
             case .ride:
                 if let model = modes.ride {
-                    AppModeView(model: model, workoutActive: workoutActive) { showModeMenu = true }
+                    // Leaving Ride goes straight back to Browse; the ⋯ menu there switches to anything else.
+                    AppModeView(model: model, workoutActive: workoutActive) { select(.browse) }
                         .transition(.move(edge: .bottom))
                         .zIndex(1)
                 }
@@ -582,12 +582,6 @@ struct RootView: View {
         .statusBarHidden(inRide) // FS-02
         .persistentSystemOverlays(workoutActive ? .hidden : .automatic) // FS-03: home indicator
         .defersSystemGestures(on: workoutActive ? .vertical : []) // FS-03: first edge swipe only shows the indicator
-        .confirmationDialog("Switch mode", isPresented: $showModeMenu, titleVisibility: .visible) {
-            ForEach(Space.allCases) { space in
-                Button(space == modes.current ? "\(space.title) (current)" : space.title) { select(space) }
-            }
-            Button("Settings") { showSettings = true }
-        }
         .sheet(isPresented: $showSettings) {
             SettingsView(modes: modes) { showSettings = false }
         }
