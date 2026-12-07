@@ -63,6 +63,15 @@ enum WebBluetoothPolyfill {
     return btoa(s);
   }
   // BLE-02: a fresh DataView over a fresh ArrayBuffer, from this page's realm.
+  function hexOf(value) {
+    if (typeof value === 'string') return value;
+    var bytes;
+    if (value instanceof ArrayBuffer) bytes = new Uint8Array(value);
+    else if (ArrayBuffer.isView(value)) bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+    else if (Array.isArray(value)) bytes = value;
+    else throw new TypeError('A value must be bytes or a hex string.');
+    return Array.prototype.map.call(bytes, function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(' ');
+  }
   function toDataView(b64) {
     const bin = atob(b64 || '');
     const bytes = new Uint8Array(bin.length);
@@ -289,7 +298,20 @@ enum WebBluetoothPolyfill {
       setEdgeToEdge: function (on) { return call('appearance', { edgeToEdge: !!on }).then(function () {}); },
       // PP-08: opens EZ BLE's page in iOS Settings (to allow Bluetooth). Resolves true if it opened.
       // When the rider comes back, check navigator.bluetooth.getAvailability() again.
-      openSettings: function () { return call('openSettings').then(Boolean); }
+      openSettings: function () { return call('openSettings').then(Boolean); },
+      // Dev mode: the fake adapter, for automated tests. Values are byte arrays, typed arrays,
+      // ArrayBuffers, DataViews or hex strings.
+      virtual: Object.freeze({
+        enable: function (on) { return call('virtual', { op: 'enable', on: on !== false }).then(function () {}); },
+        add: function (spec) { return call('virtual', { op: 'add', spec: JSON.stringify(spec) }); },
+        remove: function (id) { return call('virtual', { op: 'remove', id: id }).then(function () {}); },
+        list: function () { return call('virtual', { op: 'list' }); },
+        setValue: function (id, service, characteristic, value) {
+          return call('virtual', { op: 'setValue', id: id, service: resolveUUID(service),
+                                   characteristic: resolveUUID(characteristic), value: hexOf(value) }).then(function () {});
+        },
+        fault: function (id, options) { return call('virtual', { op: 'fault', id: id, options: options || {} }).then(function () {}); }
+      })
     })
   });
 

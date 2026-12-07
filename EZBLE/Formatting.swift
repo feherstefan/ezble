@@ -44,11 +44,26 @@ extension CBUUID {
         }
     }
 
-    /// CoreBluetooth names well-known UUIDs ("Battery", "Heart Rate"…). Nil for custom ones.
+    /// CoreBluetooth names well-known UUIDs ("Battery", "Heart Rate"…); EZ BLE adds the fitness and
+    /// remote ones it leaves out. Nil for custom ones.
     var friendlyName: String? {
         let name = description
-        return name == uuidString ? nil : name
+        if name != uuidString { return name }
+        return Self.extraNames[uuidString.uppercased()]
     }
+
+    private static let extraNames: [String: String] = [
+        "1816": "Cycling Speed and Cadence", "1818": "Cycling Power", "1826": "Fitness Machine",
+        "2A5B": "CSC Measurement", "2A5C": "CSC Feature", "2A5D": "Sensor Location",
+        "2A63": "Cycling Power Measurement", "2A65": "Cycling Power Feature", "2A66": "Cycling Power Control Point",
+        "2ACC": "Fitness Machine Feature", "2AD2": "Indoor Bike Data", "2AD3": "Training Status",
+        "2AD6": "Supported Resistance Level Range", "2AD8": "Supported Power Range",
+        "2AD9": "Fitness Machine Control Point", "2ADA": "Fitness Machine Status",
+        "D273F680-D548-419D-B9D1-FA0472345229": "OpenBikeControl",
+        "D273F681-D548-419D-B9D1-FA0472345229": "OBC Button State",
+        "D273F682-D548-419D-B9D1-FA0472345229": "OBC Haptic Feedback",
+        "D273F683-D548-419D-B9D1-FA0472345229": "OBC App Information",
+    ]
 }
 
 extension CBCharacteristicProperties {

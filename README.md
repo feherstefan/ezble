@@ -114,6 +114,10 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
   - **Finding devices:** search by name, UUID, maker or advertised service, and filter by signal strength or connectable only.
   - **Device screen:** decoded advertisement (manufacturer payload, service data, TX power), a live signal graph for the last minute, max write size, and export of the whole session.
   - **Characteristics:** plain readings of standard ones (battery, heart rate, power, cadence), descriptors, notifications, and writes as hex, text or little-endian numbers (UInt8 to Float32), with or without response.
+- **Virtual:** fake Bluetooth devices for testing web apps without hardware. With **Virtual devices only** on, pages in Dev see only these devices (no radio, the same every time).
+  - **Adding devices:** presets (heart-rate strap, smart trainer with an FTMS control point that answers commands, power meter, battery sensor) or a JSON description.
+  - **Controlling them:** set any value, and notify if the page subscribed. Inject faults (fail the next connect, read or write; add latency; drop the connection) to test error handling.
+  - **In the Inspector:** virtual traffic is marked.
 - **Console:** the page's console output, uncaught errors and unhandled rejections, and a command line that runs JavaScript in the page.
 - **Network:** the page's `fetch` and XHR requests, with status and duration.
 - **Site:** the address, the user agent, the devices this site may use in Dev (Forget), and clearing the site's Dev data.
@@ -166,6 +170,38 @@ if (window.EZBLE) {
 | `EZBLE.logs()` | The log entries received so far |
 | `EZBLE.setEdgeToEdge(true)` | Draws the page edge to edge in app mode. Call it once your layout pads with `env(safe-area-inset-*)` |
 | `EZBLE.openSettings()` | Opens EZ BLE's page in iOS Settings, for example when Bluetooth permission was denied |
+| `EZBLE.virtual` | Dev mode only: drive virtual devices from a test script (below) |
+
+### Virtual devices from JavaScript (Dev mode)
+
+Automated tests can run against virtual devices instead of hardware:
+
+```js
+await EZBLE.virtual.enable(true); // pages in Dev now see only virtual devices
+const id = await EZBLE.virtual.add({
+  name: 'Test HR',
+  services: [{ uuid: '180d', characteristics: [
+    { uuid: '2a37', properties: ['notify'], value: '00 50' } // 80 bpm
+  ]}]
+});
+// …the page pairs with "Test HR" through requestDevice() as usual…
+await EZBLE.virtual.setValue(id, 'heart_rate', 'heart_rate_measurement', [0, 99]); // notifies 99 bpm
+await EZBLE.virtual.fault(id, { failNextRead: true, latencyMs: 200 });
+await EZBLE.virtual.fault(id, { disconnect: true });
+await EZBLE.virtual.remove(id);
+await EZBLE.virtual.enable(false);
+```
+
+| Method | What it does |
+|---|---|
+| `enable(on)` | Turns "virtual devices only" on or off for Dev |
+| `add(description)` | Adds a device and resolves with its id. The description takes UUIDs (16-bit, 32-bit or 128-bit) and hex values. Properties: `read`, `write`, `writeWithoutResponse`, `notify`, `indicate` |
+| `list()` | Lists the virtual devices, with `id`, `name` and `connected` |
+| `setValue(id, service, characteristic, value)` | Sets a value, given as bytes, a typed array, an `ArrayBuffer` or hex, and notifies if subscribed |
+| `fault(id, options)` | `failNextConnect`, `failNextRead`, `failNextWrite` (once each), `latencyMs`, `disconnect: true` |
+| `remove(id)` | Removes a device |
+
+Virtual devices are saved between launches; their values reset to the description. Outside Dev, these calls reject with `NotSupportedError`.
 
 ### Differences from Chrome
 - Only **secure top-level pages** get Bluetooth: HTTPS, or `http://localhost`. Iframes don't get `navigator.bluetooth`, and plain-HTTP pages are refused with `SecurityError`.
@@ -257,6 +293,7 @@ Each has a README. You drive them by appending commands to a file, for example `
 | Path | What's there |
 |---|---|
 | `EZBLE/EZBLEApp.swift` | App entry; audio session, launch timing |
+| `EZBLE/VirtualDevices.swift` | Dev's fake adapter: virtual devices, presets, JSON, faults, the Virtual tab |
 | `EZBLE/DevTools.swift` | Dev's tools drawer: the Bluetooth inspector, console and network capture, site tools |
 | `EZBLE/Modes.swift` | The three modes, the mode controller, first-launch chooser, Settings, site permissions |
 | `EZBLE/BrowserView.swift` | The browser of Browse and Dev: address bar, ⋯ menu, device chooser UI |

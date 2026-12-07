@@ -20,8 +20,19 @@ final class DevTools {
     }
 
     enum Tab: String, CaseIterable, Identifiable {
-        case bluetooth = "Inspector", scanner = "Scanner", console = "Console", network = "Network", site = "Site"
+        case bluetooth = "Inspector", scanner = "Scanner", virtual = "Virtual", console = "Console", network = "Network", site = "Site"
         var id: Self { self }
+
+        var symbol: String {
+            switch self {
+            case .bluetooth: "waveform.path.ecg"
+            case .scanner: "dot.radiowaves.left.and.right"
+            case .virtual: "cpu"
+            case .console: "terminal"
+            case .network: "network"
+            case .site: "globe"
+            }
+        }
     }
 
     static let limit = 2000
@@ -38,7 +49,7 @@ final class DevTools {
         case .bluetooth: bluetooth
         case .console: console
         case .network: network
-        case .scanner, .site: []
+        case .scanner, .virtual, .site: []
         }
     }
 
@@ -48,7 +59,7 @@ final class DevTools {
         case .bluetooth: append(&bluetooth, entry)
         case .console: append(&console, entry)
         case .network: append(&network, entry)
-        case .scanner, .site: break
+        case .scanner, .virtual, .site: break
         }
     }
 
@@ -62,7 +73,7 @@ final class DevTools {
         case .bluetooth: bluetooth = []
         case .console: console = []
         case .network: network = []
-        case .scanner, .site: break
+        case .scanner, .virtual, .site: break
         }
     }
 
@@ -93,7 +104,8 @@ final class DevTools {
     func run(_ code: String) {
         guard let webView, !code.isEmpty else { return }
         add(.console, tag: "›", title: code)
-        webView.evaluateJavaScript(code, in: nil, in: .page) { [weak self] result in
+        // Global scope (indirect eval), and promises are awaited, as in a desktop console.
+        webView.callAsyncJavaScript("return await (0, eval)(code)", arguments: ["code": code], in: nil, in: .page) { [weak self] result in
             MainActor.assumeIsolated {
                 switch result {
                 case .success(let value): self?.add(.console, tag: "←", title: Self.describe(value))
@@ -225,6 +237,8 @@ struct DevDrawer: View {
                     DevSiteTab(model: model)
                 } else if tab == .scanner {
                     ScanView()
+                } else if tab == .virtual {
+                    VirtualDevicesTab()
                 } else {
                     DevLogList(tools: tools, tab: tab, filter: filter)
                     if tab == .console { commandLine } else { filterField }
@@ -241,7 +255,7 @@ struct DevDrawer: View {
                 Text("Dev tools")
                     .font(.lapBoard(.headline))
                 Spacer()
-                if tab != .site && tab != .scanner {
+                if tab == .bluetooth || tab == .console || tab == .network {
                     ShareLink(item: tools.export(tab)) { Image(systemName: "square.and.arrow.up") }
                         .accessibilityLabel("Export the \(tab.rawValue) log")
                     Button("Clear", systemImage: "trash") { tools.clear(tab) }
@@ -256,11 +270,25 @@ struct DevDrawer: View {
             .padding(.top, 18)
             .padding(.bottom, 10)
 
-            Picker("Tool", selection: $tab) {
-                ForEach(DevTools.Tab.allCases) { Text($0.rawValue).tag($0) }
+            // Six tools, all visible: equal tabs with an icon over a short label.
+            HStack(spacing: 4) {
+                ForEach(DevTools.Tab.allCases) { item in
+                    Button { tab = item } label: {
+                        VStack(spacing: 3) {
+                            Image(systemName: item.symbol).font(.body.weight(.semibold))
+                            Text(item.rawValue).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(tab == item ? Color.white : Track.bandInk.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Track.bandInk)
+                    .accessibilityLabel(item.rawValue)
+                    .accessibilityAddTraits(tab == item ? .isSelected : [])
+                }
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
+            .padding(.horizontal, 12)
             .padding(.bottom, 10)
         }
         .background(Track.cote)
@@ -289,7 +317,6 @@ struct DevDrawer: View {
                 .onSubmit {
                     tools.run(command)
                     command = ""
-                    commandFocused = true // stay in the command line for the next one
                 }
         }
         .padding(.horizontal, 12)
@@ -344,6 +371,7 @@ struct DevLogList: View {
         case .console: "terminal"
         case .network: "network"
         case .scanner: "dot.radiowaves.left.and.right"
+        case .virtual: "cpu"
         case .site: "globe"
         }
     }
@@ -353,7 +381,7 @@ struct DevLogList: View {
         case .bluetooth: "Every Web Bluetooth call the page makes shows here, with bytes and timings."
         case .console: "The page's console messages and errors show here. Run JavaScript below."
         case .network: "The page's fetch and XHR requests show here."
-        case .scanner, .site: ""
+        case .scanner, .virtual, .site: ""
         }
     }
 }
