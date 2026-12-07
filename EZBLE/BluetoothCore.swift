@@ -13,6 +13,7 @@ struct WebBluetoothError: Error, CustomStringConvertible {
     static func notSupported(_ m: String) -> Self { .init(name: "NotSupportedError", message: m) }
     static func invalidState(_ m: String) -> Self { .init(name: "InvalidStateError", message: m) }
     static func security(_ m: String) -> Self { .init(name: "SecurityError", message: m) }
+    static func notAllowed(_ m: String) -> Self { .init(name: "NotAllowedError", message: m) }
     static func timeout(_ m: String) -> Self { .init(name: "TimeoutError", message: m) }
     static func type(_ m: String) -> Self { .init(name: "TypeError", message: m) }
 

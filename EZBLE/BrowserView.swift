@@ -3,16 +3,16 @@ import UIKit
 import WebKit
 import Observation
 
-/// The general browser: any site, with Web Bluetooth. suffer.online always opens in app mode instead.
+/// The browser of Browse and Dev: any site, with Web Bluetooth. Each mode has its own instance,
+/// website data and saved devices.
 @MainActor @Observable
 final class BrowserModel: NSObject {
     static let home = URL(string: "https://duckduckgo.com/")!
-    private static let lastURLKey = "lastURL"
+    private let lastURLKey: String
 
+    let space: Space
     let bridge: WebBluetoothBridge
     @ObservationIgnored let webView: WKWebView
-    /// Set by RootView: shows a suffer.online URL in app mode (WEB-04: one instance of the app).
-    @ObservationIgnored var onOpenAppMode: ((URL) -> Void)?
 
     private(set) var address = ""
     private(set) var progress = 0.0
@@ -24,8 +24,13 @@ final class BrowserModel: NSObject {
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
     @ObservationIgnored private let downloads = DownloadHandler()
 
-    override init() {
-        let bridge = WebBluetoothBridge()
+    /// The page is suffer.online: Browse and Dev offer "Open in Ride".
+    var isRideSite: Bool { URL(string: address).map(AppMode.isAppURL) ?? false }
+
+    init(space: Space) {
+        self.space = space
+        lastURLKey = "lastURL.\(space.rawValue)"
+        let bridge = WebBluetoothBridge(space: space)
         self.bridge = bridge
         webView = WebViewFactory.make(bridge: bridge, appMode: false)
         super.init()
@@ -55,8 +60,14 @@ final class BrowserModel: NSObject {
             },
         ]
 
-        let saved = UserDefaults.standard.url(forKey: Self.lastURLKey)
-        load(saved.flatMap { AppMode.isAppURL($0) ? nil : $0 } ?? Self.home)
+        #if DEBUG
+        // UI tests: `-openURL <url>` opens a page directly, no typing into the address bar.
+        if let forced = UserDefaults.standard.string(forKey: "openURL").flatMap(URL.init(string:)) {
+            load(forced)
+            return
+        }
+        #endif
+        load(UserDefaults.standard.url(forKey: lastURLKey) ?? Self.home)
     }
 
     func load(_ url: URL) {
@@ -87,11 +98,6 @@ final class BrowserModel: NSObject {
 extension BrowserModel: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         if navigationAction.shouldPerformDownload { return .download }
-        if navigationAction.targetFrame?.isMainFrame ?? true,
-           let url = navigationAction.request.url, AppMode.isAppURL(url), let open = onOpenAppMode {
-            open(url)
-            return .cancel
-        }
         return .allow
     }
 
@@ -118,7 +124,7 @@ extension BrowserModel: WKNavigationDelegate, WKUIDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        if let url = webView.url { UserDefaults.standard.set(url, forKey: Self.lastURLKey) }
+        if let url = webView.url { UserDefaults.standard.set(url, forKey: lastURLKey) }
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
@@ -156,10 +162,10 @@ extension BrowserModel: WKNavigationDelegate, WKUIDelegate {
 
 struct BrowserView: View {
     let model: BrowserModel
-    @Binding var openAtLaunch: Bool
-    @AppStorage(RidePiP.enabledKey) private var ridePiP = true
-    let onOpenApp: () -> Void
+    let onSelectMode: (Space) -> Void
+    let onSettings: () -> Void
     let onOpenScanner: () -> Void
+    let onOpenInRide: (URL) -> Void
 
     @State private var addressText = ""
     @FocusState private var addressFocused: Bool
@@ -167,6 +173,15 @@ struct BrowserView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
+                if model.space == .dev {
+                    Text("DEV")
+                        .font(.lapBoard(.caption))
+                        .foregroundStyle(Track.bandInk)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Track.cote)
+                        .accessibilityLabel("Dev mode")
+                }
                 Button { model.webView.goBack() } label: { Image(systemName: "chevron.backward") }
                     .disabled(!model.canGoBack)
                 Button { model.webView.goForward() } label: { Image(systemName: "chevron.forward") }
@@ -188,12 +203,12 @@ struct BrowserView: View {
                     Image(systemName: model.isLoading ? "xmark" : "arrow.clockwise")
                 }
                 Menu {
-                    Button("Open suffer.online", systemImage: "bicycle", action: onOpenApp)
-                    Button("Scanner", systemImage: "dot.radiowaves.left.and.right", action: onOpenScanner)
-                    Toggle("Open suffer.online at launch", isOn: $openAtLaunch)
-                    Toggle("Ride picture-in-picture", isOn: $ridePiP)
-                    Divider()
                     Button("Home", systemImage: "house") { model.goHome() }
+                    if model.space == .dev {
+                        Button("Scanner", systemImage: "dot.radiowaves.left.and.right", action: onOpenScanner)
+                    }
+                    Divider()
+                    ModeMenuItems(current: model.space, onSelect: onSelectMode, onSettings: onSettings)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
@@ -211,6 +226,10 @@ struct BrowserView: View {
                 .tint(Track.cote)
                 .background(Track.inkBand)
                 .opacity(model.isLoading ? 1 : 0)
+
+            if model.isRideSite, let url = URL(string: model.address) {
+                RideBanner { onOpenInRide(url) }
+            }
 
             ZStack {
                 WebViewContainer(webView: model.webView)
@@ -232,6 +251,17 @@ struct BrowserView: View {
         }
         .onChange(of: addressFocused) { _, focused in
             if !focused { addressText = model.address }
+        }
+        .alert(
+            "Allow \(model.bridge.permissionRequest?.host ?? "this site") to use Bluetooth devices?",
+            isPresented: Binding(get: { model.bridge.permissionRequest != nil },
+                                 set: { if !$0 && model.bridge.permissionRequest != nil { model.bridge.answerPermission(.deny) } })
+        ) {
+            Button("Allow") { model.bridge.answerPermission(.allow) }
+            Button("Allow once") { model.bridge.answerPermission(.allowOnce) }
+            Button("Don't allow", role: .cancel) { model.bridge.answerPermission(.deny) }
+        } message: {
+            Text("The site can then ask to pair with a nearby device. You can change this in Settings.")
         }
         .sheet(item: Binding(
             get: { model.bridge.chooser },

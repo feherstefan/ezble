@@ -135,3 +135,15 @@ A WKWebView runs service workers only for App-Bound Domains, or with the default
 - Remember per device which reads timed out, and fail them immediately next time.
 - Standalone cadence sensors (Speed & Cadence, 0x1816), if web apps want them.
 - A native "Show all devices" option in the chooser.
+
+## Three modes (Stage 1, December 2026)
+
+EZ BLE has three modes: Browse, Dev and Ride, picked from the ⋯ menu. The full plan is in the "EZ BLE three modes plan" doc.
+- **Data:** each mode has its own website data store. Ride keeps the default store, so existing suffer.online logins stay. Saved devices are scoped per mode; Ride uses the bare origin as before, so existing grants carry over.
+- **Browse:** asks per site before Bluetooth (Allow, Allow once, Don't allow), managed in Settings. Dev and Ride don't ask.
+- **Web views:** each mode's web view is created on first use and released when you switch away, except Ride during a workout.
+- **Launch:** a first-launch chooser for new installs, then the default from Settings → Open in. Existing installs default to Ride, or to Browse if suffer.online at launch was turned off.
+- **suffer.online in Browse and Dev:** loads normally, with an "Open in Ride" banner.
+- **Scope:** Ride PiP is Ride only; the Zwift Click V2 virtual remote is offered in every mode.
+- [x] Verified on the iPhone 17 Pro with UI tests: the chooser, switching every way, Dev's Scanner, Ride's mode menu, Settings, the Browse prompt with Allow once (nothing saved), Ride still logged in with the trainer connected, Ride PiP, and the text-field crash regression.
+- [ ] Next: Stage 2, the Dev tools drawer (Web Bluetooth inspector, console, site tools).

@@ -7,8 +7,8 @@ struct EZBLEApp: App {
     // scene existed, made every tap on a web page's text field crash the app (UIKit aborted in
     // -[UIGestureRecognizer _delayTouchesForEvent:inPhase:]); reproduced by BrowserSearchCrashTests.
     @State private var ble = BLEManager()
-    @State private var app = AppModeModel()
-    @State private var browser = BrowserModel()
+    /// Creates no web view itself: each mode's is made when that mode is first shown.
+    @State private var modes = ModeController()
 
     init() {
         // Writing to a closed pipe (stderr after the debug console disconnects) must not kill the app.
@@ -20,7 +20,7 @@ struct EZBLEApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(app: app, browser: browser)
+            RootView(modes: modes)
                 .environment(ble)
         }
     }

@@ -135,8 +135,12 @@ final class WebBluetoothBridge: NSObject {
     /// Appended to WKWebView's default user agent; suffer.online detects the app by it (PP-05).
     static var userAgentToken: String { "EZBLE/\(appVersion)" }
 
+    /// The mode this page runs in: it scopes saved devices, and Browse asks before Bluetooth is used.
+    let space: Space
     /// Non-nil while the page is waiting for the user to pick a device.
     private(set) var chooser: DeviceChooser?
+    /// Browse only: non-nil while the page waits for the rider to allow Bluetooth for its site.
+    private(set) var permissionRequest: PermissionRequest?
     /// Screen wake locks the page holds (FS-05). suffer.online holds one while a workout runs (FS-03).
     private(set) var wakeLocks = 0
     /// The page pads itself with env(safe-area-inset-*) and asked to go edge to edge (FS-04).
@@ -168,13 +172,18 @@ final class WebBluetoothBridge: NSObject {
     @ObservationIgnored private var lastFlush = Date.distantPast
     @ObservationIgnored private var logBacklog: [[String: Any]] = []
     @ObservationIgnored private var chooserContinuation: CheckedContinuation<UUID, Error>?
+    @ObservationIgnored private var permissionContinuation: CheckedContinuation<PermissionRequest.Answer, Never>?
+    /// Sites given "Allow once": until this page is left or reloaded.
+    @ObservationIgnored private var allowedOnce: Set<String> = []
+    @ObservationIgnored private var cancelledPrompt = false
     @ObservationIgnored private let started = Date()
 
     static let flushInterval: TimeInterval = 0.016
     static let backlogLimit = 500
     static let advertisementEventInterval: TimeInterval = 1
 
-    override init() {
+    init(space: Space) {
+        self.space = space
         super.init()
         _ = core.addListener { [weak self] event in
             DispatchQueue.main.async {
@@ -254,6 +263,53 @@ final class WebBluetoothBridge: NSObject {
         }
         chooser.update(id: id, name: advertisement.name, rssi: advertisement.rssi, services: advertisement.services)
     }
+
+    // MARK: Site permission (Browse)
+
+    /// The page went away while its prompt was open: nothing is saved, the request fails.
+    private func cancelPermission() {
+        permissionRequest = nil
+        let continuation = permissionContinuation
+        permissionContinuation = nil
+        cancelledPrompt = true
+        continuation?.resume(returning: .deny)
+    }
+
+    func answerPermission(_ answer: PermissionRequest.Answer) {
+        permissionContinuation?.resume(returning: answer)
+        permissionContinuation = nil
+    }
+
+    private func isDenied(_ site: String) -> Bool {
+        space == .browse && SitePermissions.shared.decision(for: site) == .deny
+    }
+
+    /// Browse asks the first time a site wants a device; Dev and Ride never ask.
+    private func ensurePermission(_ site: String) async throws {
+        guard space == .browse, !allowedOnce.contains(site) else { return }
+        switch SitePermissions.shared.decision(for: site) {
+        case .allow: return
+        case .deny: throw Self.denied
+        case nil: break
+        }
+        guard permissionRequest == nil else { throw WebBluetoothError.invalidState("A Bluetooth permission prompt is already open.") }
+        let request = PermissionRequest(origin: site)
+        permissionRequest = request
+        cancelledPrompt = false
+        let answer = await withCheckedContinuation { permissionContinuation = $0 }
+        permissionRequest = nil
+        if cancelledPrompt { throw WebBluetoothError.notFound("The page changed before Bluetooth was allowed.") }
+        core.log("site.permission", ["site": request.host, "answer": "\(answer)"])
+        switch answer {
+        case .allow: SitePermissions.shared.set(.allow, for: site)
+        case .allowOnce: allowedOnce.insert(site)
+        case .deny:
+            SitePermissions.shared.set(.deny, for: site)
+            throw Self.denied
+        }
+    }
+
+    private static let denied = WebBluetoothError.notAllowed("Bluetooth isn't allowed for this site. Change it in EZ BLE Settings.")
 
     // MARK: Grants
 
@@ -341,6 +397,8 @@ final class WebBluetoothBridge: NSObject {
     /// The page is being replaced: its JavaScript objects are gone, so close the links it opened (BLE-20).
     func pageWillChange() {
         cancelChooser()
+        if permissionContinuation != nil { cancelPermission() }
+        allowedOnce.removeAll()
         pageReady = false
         wakeLocks = 0
         edgeToEdge = false
@@ -441,19 +499,25 @@ final class WebBluetoothBridge: NSObject {
 
     // MARK: Commands from the page
 
-    private func handle(_ command: String, _ body: [String: Any], origin: String) async throws -> Any? {
+    /// `origin` is scoped to this bridge's mode (saved devices); `site` is the page's own origin.
+    private func handle(_ command: String, _ body: [String: Any], origin: String, site: String) async throws -> Any? {
+        if command != "availability" && command != "getDevices" && command != "requestDevice" && isDenied(site) {
+            throw Self.denied
+        }
         switch command {
         case "availability":
             return await core.availability()
 
         case "getDevices":
             // BLE-06: from memory, never touching Bluetooth, so it's instant and prompts nothing.
+            if isDenied(site) { return [] as [[String: Any]] }
             return grants.values
                 .filter { $0.origin == origin }
                 .sorted { ($0.lastUsed ?? .distantPast) > ($1.lastUsed ?? .distantPast) }
                 .map(Self.describe)
 
         case "requestDevice":
+            try await ensurePermission(site)
             try await core.ensurePoweredOn()
             let (peripheral, name, services, fingerprint) = try await chooseDevice(body["options"] as? [String: Any] ?? [:], origin: origin)
             return Self.describe(grant(origin: origin, peripheral: peripheral, name: name, services: services, fingerprint: fingerprint))
@@ -565,13 +629,14 @@ extension WebBluetoothBridge: WKScriptMessageHandlerWithReply {
                                didReceive message: WKScriptMessage) async -> (Any?, String?) {
         // APP-07: checked on every message, not only at injection.
         guard message.webView === webView, message.frameInfo.isMainFrame,
-              let origin = Self.origin(of: message.frameInfo.securityOrigin) else {
+              let site = Self.origin(of: message.frameInfo.securityOrigin) else {
             Self.log("rejected message from \(message.frameInfo.securityOrigin.protocol)://\(message.frameInfo.securityOrigin.host) (main frame: \(message.frameInfo.isMainFrame))")
             return (nil, "SecurityError: Web Bluetooth is only available to secure top-level pages.")
         }
         guard let body = message.body as? [String: Any], let command = body["cmd"] as? String else {
             return (nil, "TypeError: Malformed request.")
         }
+        let origin = space.scope(site)
 
         switch command {
         case "log":
@@ -614,7 +679,7 @@ extension WebBluetoothBridge: WKScriptMessageHandlerWithReply {
         let args = body.filter { $0.key != "cmd" && $0.key != "options" }.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: " ")
         Self.log("→ \(command) \(args)")
         do {
-            let result = try await handle(command, body, origin: origin)
+            let result = try await handle(command, body, origin: origin, site: site)
             Self.log("← \(command) ok")
             return (result, nil)
         } catch let error as WebBluetoothError {

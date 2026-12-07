@@ -71,7 +71,7 @@ extension WKWebView {
 enum WebViewFactory {
     static func make(bridge: WebBluetoothBridge, appMode: Bool) -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.websiteDataStore = .default() // WEB-02: one persistent store
+        config.websiteDataStore = bridge.space.dataStore // WEB-02: persistent, one per mode
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = [] // RUN-07: beeps without a tap
         config.dataDetectorTypes = []
@@ -99,6 +99,8 @@ enum WebViewFactory {
         bridge.webView = webView
         #if DEBUG
         webView.isInspectable = true // Safari › Develop on the Mac
+        #else
+        webView.isInspectable = bridge.space == .dev // Dev mode: Web Inspector in release builds too
         #endif
 
         if appMode {
@@ -159,7 +161,7 @@ final class AppModeModel: NSObject {
     private var workoutActive: Bool { bridge.wakeLocks > 0 }
 
     override init() {
-        let bridge = WebBluetoothBridge()
+        let bridge = WebBluetoothBridge(space: .ride)
         self.bridge = bridge
         webView = WebViewFactory.make(bridge: bridge, appMode: true)
         super.init()
@@ -485,8 +487,8 @@ struct ExitButton: View {
                 .tint(Track.bandInk)
                 .opacity(faded ? 0.4 : 1)
                 .position(position(in: full.size))
-                .accessibilityLabel("Leave suffer.online")
-                .accessibilityHint("Shows the EZ BLE browser and scanner")
+                .accessibilityLabel("Switch mode")
+                .accessibilityHint("Shows Browse, Dev and Ride")
             }
             .ignoresSafeArea()
         }
@@ -537,57 +539,62 @@ struct SafariView: UIViewControllerRepresentable {
     }
 }
 
-/// Switches between suffer.online's app mode and the browser + scanner.
+/// Shows the current mode (Browse, Dev or Ride), the first-launch chooser, the Scanner and Settings.
 struct RootView: View {
-    let app: AppModeModel
-    let browser: BrowserModel
+    let modes: ModeController
     /// Built once the scene exists (see EZBLEApp for why the web views must not exist earlier).
     @State private var lifecycle: BackgroundCoordinator?
-    @AppStorage("openAppModeAtLaunch") private var openAtLaunch = true
-    @State private var showingApp: Bool
-    /// 0 = browser, 1 = Scanner. Switched from the ⋯ menus; there is no tab bar.
-    @State private var tab = 0
+    @State private var showScanner = false
+    @State private var showSettings = false
+    @State private var showModeMenu = false
 
-    init(app: AppModeModel, browser: BrowserModel) {
-        self.app = app
-        self.browser = browser
-        // bool(forKey:) also parses launch-argument values ("-openAppModeAtLaunch NO"), which arrive as strings.
-        let defaults = UserDefaults.standard
-        _showingApp = State(initialValue: defaults.object(forKey: "openAppModeAtLaunch") == nil ? true : defaults.bool(forKey: "openAppModeAtLaunch"))
-    }
-
+    private var inRide: Bool { modes.current == .ride }
     /// FS-03: a held wake lock means a workout is running.
-    private var workoutActive: Bool { showingApp && app.bridge.wakeLocks > 0 }
+    private var workoutActive: Bool { inRide && (modes.ride?.bridge.wakeLocks ?? 0) > 0 }
     /// FS-05: keep the screen on while the visible page holds a wake lock.
-    private var keepAwake: Bool { showingApp ? app.bridge.wakeLocks > 0 : browser.bridge.wakeLocks > 0 }
+    private var keepAwake: Bool { (modes.currentBridge?.wakeLocks ?? 0) > 0 }
 
     var body: some View {
         ZStack {
-            // The browser stays mounted (its web view keeps its page); the Scanner covers it when chosen.
-            BrowserView(model: browser, openAtLaunch: $openAtLaunch,
-                        onOpenApp: { openApp(nil) },
-                        onOpenScanner: { withAnimation(.easeInOut(duration: 0.2)) { tab = 1 } })
-            if tab == 1 {
-                ScanView(onOpenBrowser: { withAnimation(.easeInOut(duration: 0.2)) { tab = 0 } },
-                         onOpenApp: { openApp(nil) })
+            switch modes.current {
+            case nil:
+                ModeChooserView { space in withAnimation(.easeInOut(duration: 0.25)) { modes.choose(space) } }
                     .transition(.opacity)
-            }
-            if showingApp {
-                AppModeView(model: app, workoutActive: workoutActive) {
-                    withAnimation(.easeInOut(duration: 0.25)) { showingApp = false }
+            case .browse:
+                if let model = modes.browse { browser(model) }
+            case .dev:
+                if let model = modes.dev {
+                    browser(model)
+                    if showScanner {
+                        ScanView(onClose: { withAnimation(.easeInOut(duration: 0.2)) { showScanner = false } },
+                                 onSelectMode: select, onSettings: { showSettings = true })
+                            .transition(.opacity)
+                    }
                 }
-                .transition(.move(edge: .bottom))
-                .zIndex(1)
+            case .ride:
+                if let model = modes.ride {
+                    AppModeView(model: model, workoutActive: workoutActive) { showModeMenu = true }
+                        .transition(.move(edge: .bottom))
+                        .zIndex(1)
+                }
             }
         }
-        .statusBarHidden(showingApp) // FS-02
+        .statusBarHidden(inRide) // FS-02
         .persistentSystemOverlays(workoutActive ? .hidden : .automatic) // FS-03: home indicator
         .defersSystemGestures(on: workoutActive ? .vertical : []) // FS-03: first edge swipe only shows the indicator
+        .confirmationDialog("Switch mode", isPresented: $showModeMenu, titleVisibility: .visible) {
+            ForEach(Space.allCases) { space in
+                Button(space == modes.current ? "\(space.title) (current)" : space.title) { select(space) }
+            }
+            Button("Settings") { showSettings = true }
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView(modes: modes) { showSettings = false }
+        }
         .onAppear {
-            if lifecycle == nil { lifecycle = BackgroundCoordinator(bridges: [app.bridge, browser.bridge]) }
+            if lifecycle == nil { lifecycle = BackgroundCoordinator { modes.bridges } }
             LaunchTimeline.mark("webviews")
-            browser.onOpenAppMode = { url in openApp(url) }
-            if showingApp { app.start() }
+            modes.activate()
         }
         #if DEBUG
         .task { TelemetryDemo.startIfRequested(); if DesignDemo.isEnabled { await runDesignDemo() } }
@@ -606,8 +613,24 @@ struct RootView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             lifecycle?.didBecomeActive()
             RidePiP.shared.didBecomeActive()
-            if showingApp { app.focus() }
+            if inRide { modes.ride?.focus() }
         }
+    }
+
+    private func browser(_ model: BrowserModel) -> some View {
+        BrowserView(model: model,
+                    onSelectMode: select,
+                    onSettings: { showSettings = true },
+                    onOpenScanner: { withAnimation(.easeInOut(duration: 0.2)) { showScanner = true } },
+                    onOpenInRide: { url in select(.ride, url: url) })
+            .id(model.space) // Browse and Dev are separate pages, never one view reused
+    }
+
+    private func select(_ space: Space) { select(space, url: nil) }
+
+    private func select(_ space: Space, url: URL?) {
+        if space != .dev { showScanner = false }
+        withAnimation(.easeInOut(duration: 0.25)) { modes.show(space, url: url) }
     }
 
     #if DEBUG
@@ -615,10 +638,10 @@ struct RootView: View {
     private func runDesignDemo() async {
         for (style, suffix) in [(UIUserInterfaceStyle.light, "light"), (.dark, "dark")] {
             DesignDemo.setAppearance(style)
-            showingApp = false
-            tab = 0
+            select(.browse)
             try? await Task.sleep(for: .seconds(3))
             DesignDemo.snapshot("browser-\(suffix)")
+            guard let browser = modes.browse else { continue }
             browser.bridge.showDemoChooser()
             try? await Task.sleep(for: .seconds(2))
             DesignDemo.snapshot("chooser-\(suffix)")
@@ -629,7 +652,8 @@ struct RootView: View {
             DesignDemo.snapshot("chooser-empty-\(suffix)")
             browser.bridge.hideDemoChooser()
             try? await Task.sleep(for: .seconds(1))
-            tab = 1
+            select(.dev)
+            showScanner = true
             try? await Task.sleep(for: .seconds(6))
             DesignDemo.snapshot("scanner-\(suffix)")
             NotificationCenter.default.post(name: .designDemoOpenDevice, object: nil)
@@ -637,9 +661,8 @@ struct RootView: View {
             DesignDemo.snapshot("scanner-device-\(suffix)")
             NotificationCenter.default.post(name: .designDemoCloseDevice, object: nil)
             try? await Task.sleep(for: .seconds(1))
-            tab = 0
-            app.start()
-            withAnimation { showingApp = true }
+            select(.ride)
+            guard let app = modes.ride else { continue }
             app.setDemoSignIn(true)
             try? await Task.sleep(for: .seconds(3))
             DesignDemo.snapshot("signin-\(suffix)")
@@ -654,10 +677,4 @@ struct RootView: View {
         DesignDemo.setAppearance(.unspecified)
     }
     #endif
-
-    private func openApp(_ url: URL?) {
-        app.start(at: url)
-        withAnimation(.easeInOut(duration: 0.25)) { showingApp = true }
-        app.focus()
-    }
 }

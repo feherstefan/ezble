@@ -4,8 +4,10 @@ import CoreBluetooth
 
 struct ScanView: View {
     @Environment(BLEManager.self) private var ble
-    let onOpenBrowser: () -> Void
-    let onOpenApp: () -> Void
+    /// Back to Dev's browser.
+    let onClose: () -> Void
+    let onSelectMode: (Space) -> Void
+    let onSettings: () -> Void
     @State private var path: [UUID] = []
     @State private var search = ""
     @State private var sort: Sort = .signal
@@ -50,8 +52,9 @@ struct ScanView: View {
                     // Navigation lives in the ⋯ menu (no tab bar), as in the browser.
                     ToolbarItem(placement: .topBarLeading) {
                         Menu {
-                            Button("Browser", systemImage: "globe", action: onOpenBrowser)
-                            Button("Open suffer.online", systemImage: "bicycle", action: onOpenApp)
+                            Button("Back to Dev browser", systemImage: "globe", action: onClose)
+                            Divider()
+                            ModeMenuItems(current: .dev, onSelect: onSelectMode, onSettings: onSettings)
                         } label: {
                             Label("More", systemImage: "ellipsis.circle")
                         }
