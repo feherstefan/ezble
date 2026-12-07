@@ -54,7 +54,10 @@ Answer the questionnaire honestly. The one "yes" is **Unrestricted Web Access** 
 **Data Not Collected.** EZ BLE itself collects nothing. Websites opened in it, suffer.online included, are third parties with their own policies (see the privacy policy).
 
 ## Screenshots
-6.9" iPhone (1320 × 2868), in `AppStore/screenshots/`, upload in this order:
+Two sets with the same seven images, in this order. Upload the one for the size App Store Connect shows:
+- `AppStore/screenshots/6.9/`: 1320 × 2868, the large-display iPhones (Pro Max). Scaled up from the 6.3" captures.
+- `AppStore/screenshots/6.3/`: 1206 × 2622, "iPhone with Dynamic Island, medium display". The original captures.
+
 1. `1-ride.png`: Ride, suffer.online full screen.
 2. `2-pair-a-device.png`: the device chooser with a real trainer.
 3. `3-picture-in-picture.png`: Ride's picture-in-picture over another app.
@@ -63,7 +66,10 @@ Answer the questionnaire honestly. The one "yes" is **Unrestricted Web Access** 
 6. `6-virtual-devices.png`: virtual devices.
 7. `7-modes.png`: the mode chooser.
 
-Taken on an iPhone 17 Pro with real devices (`EZBLEUITests/ScreenshotTests.swift`) and scaled up from 1206 × 2622.
+Taken on an iPhone 17 Pro with real devices (`EZBLEUITests/ScreenshotTests.swift`).
+
+## Header asset
+`AppStore/header-3840x1646.png` (source `AppStore/header.svg`): the icon's velodrome as a full track, with one rider on the sprinters' line. No text, so nothing breaks when the store overlays its own.
 
 ## App Review notes
 EZ BLE is a WebKit browser that adds the standard Web Bluetooth API (navigator.bluetooth) to secure web pages, backed by CoreBluetooth, like Bluefy and WebBLE. It has three modes, switched from the ⋯ menu (top right).
