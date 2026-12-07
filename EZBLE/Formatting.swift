@@ -33,6 +33,17 @@ extension Data {
 }
 
 extension CBUUID {
+    /// From the core's canonical 128-bit form. Standard Bluetooth UUIDs (0000xxxx-0000-1000-8000-00805f9b34fb)
+    /// go back to their 16-bit form, which is the only form CoreBluetooth names ("Device Information").
+    convenience init(canonical text: String) {
+        let lower = text.lowercased()
+        if lower.count == 36, lower.hasPrefix("0000"), lower.hasSuffix("-0000-1000-8000-00805f9b34fb") {
+            self.init(string: String(lower.dropFirst(4).prefix(4)))
+        } else {
+            self.init(string: text)
+        }
+    }
+
     /// CoreBluetooth names well-known UUIDs ("Battery", "Heart Rate"…). Nil for custom ones.
     var friendlyName: String? {
         let name = description

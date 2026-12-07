@@ -3,18 +3,21 @@ import CoreBluetooth
 
 struct CharacteristicView: View {
     let session: PeripheralSession
-    let characteristic: CBCharacteristic
+    let characteristic: ScanCharacteristic
 
     @State private var input = ""
-    @State private var inputIsHex = true
+    @State private var format: WriteFormat = .hex
+    @State private var withResponse = true
     @State private var inputError: String?
 
-    private var key: ObjectIdentifier { ObjectIdentifier(characteristic) }
     private var props: CBCharacteristicProperties { characteristic.properties }
     private var canRead: Bool { props.contains(.read) }
-    private var canWrite: Bool { props.contains(.write) || props.contains(.writeWithoutResponse) }
+    private var canWriteWithResponse: Bool { props.contains(.write) }
+    private var canWriteWithoutResponse: Bool { props.contains(.writeWithoutResponse) }
+    private var canWrite: Bool { canWriteWithResponse || canWriteWithoutResponse }
     private var canNotify: Bool { props.contains(.notify) || props.contains(.indicate) }
     private var isConnected: Bool { session.state == .connected }
+    private var title: String { characteristic.uuid.friendlyName ?? "Characteristic" }
 
     var body: some View {
         List {
@@ -28,7 +31,10 @@ struct CharacteristicView: View {
             }
 
             Section("Value") {
-                if let value = session.values[key] {
+                if let value = session.values[characteristic.id] {
+                    if let reading = StandardValue.describe(characteristic.uuid, value) {
+                        Text(reading).font(.headline)
+                    }
                     Text(value.isEmpty ? "(empty)" : value.hexString)
                         .font(.body.monospaced())
                         .textSelection(.enabled)
@@ -48,7 +54,7 @@ struct CharacteristicView: View {
                 }
                 if canNotify {
                     Toggle(props.contains(.notify) ? "Notifications" : "Indications", isOn: Binding(
-                        get: { session.notifying.contains(key) },
+                        get: { session.notifying.contains(characteristic.id) },
                         set: { session.setNotify($0, for: characteristic) }
                     ))
                     .disabled(!isConnected)
@@ -57,18 +63,22 @@ struct CharacteristicView: View {
 
             if canWrite {
                 Section {
-                    Picker("Format", selection: $inputIsHex) {
-                        Text("Hex").tag(true)
-                        Text("Text").tag(false)
+                    Picker("Format", selection: $format) {
+                        ForEach(WriteFormat.allCases) { Text($0.rawValue).tag($0) }
                     }
-                    .pickerStyle(.segmented)
-                    TextField(inputIsHex ? "01 02 FF" : "Hello", text: $input)
+                    TextField(format.placeholder, text: $input)
                         .font(.body.monospaced())
                         .autocorrectionDisabled()
-                        #if os(iOS)
                         .textInputAutocapitalization(.never)
-                        #endif
+                        .keyboardType(format.keyboard)
                         .onSubmit(write)
+                    if canWriteWithResponse && canWriteWithoutResponse {
+                        Picker("Type", selection: $withResponse) {
+                            Text("With response").tag(true)
+                            Text("Without response").tag(false)
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     if let inputError {
                         WarningText(inputError).font(.caption) // red is reserved for live
                     }
@@ -77,11 +87,30 @@ struct CharacteristicView: View {
                 } header: {
                     Text("Write")
                 } footer: {
-                    Text(props.contains(.write) ? "Writes with response." : "Writes without response.")
+                    Text(footer)
                 }
             }
 
-            if let log = session.logs[key], !log.isEmpty {
+            Section("Descriptors") {
+                if let list = session.descriptors[characteristic.id] {
+                    if list.isEmpty { Text("None").foregroundStyle(.secondary) }
+                    ForEach(list) { descriptor in
+                        LabeledContent(descriptor.uuid.friendlyName ?? descriptor.uuid.uuidString) {
+                            Text(descriptorValue(descriptor))
+                                .font(.caption.monospaced())
+                                .multilineTextAlignment(.trailing)
+                                .textSelection(.enabled)
+                        }
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text("Reading descriptors…").foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            if let log = session.logs[characteristic.id], !log.isEmpty {
                 Section("Log") {
                     ForEach(log.reversed()) { entry in
                         LogRow(entry: entry)
@@ -95,28 +124,92 @@ struct CharacteristicView: View {
                 }
             }
         }
-        .navigationTitle(characteristic.uuid.friendlyName ?? "Characteristic")
+        .navigationTitle(title)
         .scrollContentBackground(.hidden)
         .background(Track.ground) // the arena floor, not the system grouped grey
-        .scannerBand(characteristic.uuid.friendlyName ?? "Characteristic")
+        .scannerBand(title)
         .onAppear {
-            if canRead && session.values[key] == nil { session.read(characteristic) }
+            withResponse = canWriteWithResponse
+            if canRead && session.values[characteristic.id] == nil { session.read(characteristic) }
+            session.loadDescriptors(characteristic)
         }
     }
 
-    private func write() {
-        let data: Data?
-        if inputIsHex {
-            data = Data(hexString: input)
-        } else {
-            data = input.data(using: .utf8)
+    private var footer: String {
+        let type = (canWriteWithResponse && (withResponse || !canWriteWithoutResponse)) ? "with response" : "without response"
+        let max = session.maxWriteLength.map { " Up to \($0) bytes without response." } ?? ""
+        return "Writes \(type). Numbers are little-endian.\(max)"
+    }
+
+    private func descriptorValue(_ descriptor: ScanDescriptor) -> String {
+        if let data = descriptor.data {
+            return StandardValue.describe(descriptor.uuid, data) ?? data.utf8Preview ?? data.hexString
         }
-        guard let data, !data.isEmpty else {
-            inputError = inputIsHex ? "Enter hex bytes, e.g. 01 A2 FF" : "Enter some text"
+        return descriptor.text ?? "—"
+    }
+
+    private func write() {
+        guard let data = format.encode(input), !data.isEmpty else {
+            inputError = format.error
             return
         }
         inputError = nil
-        session.write(data, to: characteristic)
+        let response = canWriteWithResponse && (withResponse || !canWriteWithoutResponse)
+        session.write(data, to: characteristic, withResponse: response)
+    }
+}
+
+/// How the write field's text becomes bytes. Numbers are little-endian, as BLE profiles use.
+enum WriteFormat: String, CaseIterable, Identifiable {
+    case hex = "Hex", text = "Text (UTF-8)", uint8 = "UInt8", uint16 = "UInt16", int16 = "Int16",
+         uint32 = "UInt32", int32 = "Int32", float32 = "Float32"
+    var id: Self { self }
+
+    var placeholder: String {
+        switch self {
+        case .hex: "01 02 FF"
+        case .text: "Hello"
+        case .float32: "1.5"
+        case .int16, .int32: "-120"
+        default: "250"
+        }
+    }
+
+    var keyboard: UIKeyboardType {
+        switch self {
+        case .hex, .text: .asciiCapable
+        case .float32: .numbersAndPunctuation
+        case .int16, .int32: .numbersAndPunctuation
+        default: .numberPad
+        }
+    }
+
+    var error: String {
+        switch self {
+        case .hex: "Enter hex bytes, e.g. 01 A2 FF"
+        case .text: "Enter some text"
+        default: "Enter a number that fits \(rawValue)"
+        }
+    }
+
+    func encode(_ input: String) -> Data? {
+        let text = input.trimmingCharacters(in: .whitespaces)
+        func le<T: FixedWidthInteger>(_ value: T?) -> Data? {
+            guard let value else { return nil }
+            return withUnsafeBytes(of: value.littleEndian) { Data($0) }
+        }
+        switch self {
+        case .hex: return Data(hexString: text)
+        case .text: return input.data(using: .utf8)
+        case .uint8: return le(UInt8(text))
+        case .uint16: return le(UInt16(text))
+        case .int16: return le(Int16(text))
+        case .uint32: return le(UInt32(text))
+        case .int32: return le(Int32(text))
+        case .float32:
+            guard let value = Float(text) else { return nil }
+            return withUnsafeBytes(of: value.bitPattern.littleEndian) { Data($0) }
+        }
     }
 }
 

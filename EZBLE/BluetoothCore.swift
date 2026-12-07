@@ -65,6 +65,9 @@ struct Advertisement {
     let rssi: Int?
     var txPower: Int? = nil
     var manufacturerData: Data? = nil
+    /// Native Scanner extras: whether the advertisement accepts connections, and service data by UUID.
+    var connectable: Bool? = nil
+    var serviceData: [String: Data] = [:]
 
     /// Bluetooth SIG company ID: the first two bytes of manufacturer data, little-endian.
     var companyID: UInt16? {
@@ -110,6 +113,9 @@ final class GattOp {
         case read(CBCharacteristic)
         case write(CBCharacteristic, Data)
         case notify(CBCharacteristic, Bool)
+        case discoverDescriptors(CBCharacteristic)
+        case readDescriptor(CBDescriptor)
+        case readRSSI
     }
 
     let kind: Kind
@@ -125,7 +131,8 @@ final class GattOp {
     /// BLE-09: discovery 5 s. BLE-10: notifications 3 s. BLE-13: everything else 10 s.
     var limit: TimeInterval {
         switch kind {
-        case .discoverServices, .discoverCharacteristics: return 5
+        case .discoverServices, .discoverCharacteristics, .discoverDescriptors: return 5
+        case .readDescriptor, .readRSSI: return 5
         case .notify: return 3
         case .read, .write: return 10
         }
@@ -138,6 +145,9 @@ final class GattOp {
         case .read(let c): return "read \(BLEUUID.short(c.uuid))"
         case .write(let c, let d): return "write \(BLEUUID.short(c.uuid)) [\(d.hexString)]"
         case .notify(let c, let on): return "\(on ? "start" : "stop") notifications \(BLEUUID.short(c.uuid))"
+        case .discoverDescriptors(let c): return "discover descriptors \(BLEUUID.short(c.uuid))"
+        case .readDescriptor(let d): return "read descriptor \(BLEUUID.short(d.uuid))"
+        case .readRSSI: return "read RSSI"
         }
     }
 }
@@ -179,6 +189,8 @@ final class PeripheralLink {
 
     func service(_ id: String) -> CBService? { objects[id] as? CBService }
     func characteristic(_ id: String) -> CBCharacteristic? { objects[id] as? CBCharacteristic }
+    func descriptor(_ id: String) -> CBDescriptor? { objects[id] as? CBDescriptor }
+    var lastRSSI: Int?
 
     func resetGatt() {
         discoveredServiceUUIDs = []
@@ -659,6 +671,69 @@ final class BluetoothCore: NSObject, @unchecked Sendable {
         }
     }
 
+    // MARK: Native Scanner (not exposed to pages)
+
+    /// Peripherals with a live link right now, whoever opened it (a page or the Scanner).
+    func establishedPeripherals() async -> Set<UUID> {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: Set(self.links.values.filter(\.established).map { $0.peripheral.identifier })) }
+        }
+    }
+
+    func managerState() async -> CBManagerState {
+        await withCheckedContinuation { continuation in
+            queue.async { self.whenStateKnown { continuation.resume(returning: self.central?.state ?? .unknown) } }
+        }
+    }
+
+    /// The largest write without response this link takes (ATT MTU − 3).
+    func maximumWriteLength(_ id: UUID) async -> Int? {
+        await withCheckedContinuation { continuation in
+            queue.async {
+                guard let link = self.links[id], link.established else { continuation.resume(returning: nil); return }
+                continuation.resume(returning: link.peripheral.maximumWriteValueLength(for: .withoutResponse))
+            }
+        }
+    }
+
+    /// A characteristic's descriptors, with their values read (descriptors are Scanner-only;
+    /// pages get NotSupportedError, see the polyfill).
+    func descriptors(_ id: UUID, characteristic characteristicID: String) async throws -> [[String: Any]] {
+        let list: [CBDescriptor] = try await onQueue { done in
+            guard let link = self.establishedLink(id, done),
+                  let characteristic = self.characteristic(link, characteristicID, done) else { return }
+            self.enqueue(link, GattOp(.discoverDescriptors(characteristic)) { result in
+                done(result.map { _ in characteristic.descriptors ?? [] })
+            })
+        }
+        var result: [[String: Any]] = []
+        for descriptor in list {
+            let value: Any? = try? await onQueue { (done: @escaping (Result<Any?, Error>) -> Void) in
+                guard let link = self.establishedLink(id, done) else { return }
+                self.enqueue(link, GattOp(.readDescriptor(descriptor)) { result in done(result.map { _ in descriptor.value }) })
+            }
+            var entry: [String: Any] = ["uuid": BLEUUID.canonical(descriptor.uuid)]
+            switch value {
+            case let data as Data: entry["value"] = data
+            case let text as String: entry["text"] = text
+            case let number as NSNumber: entry["text"] = number.stringValue
+            default: break
+            }
+            result.append(entry)
+        }
+        return result
+    }
+
+    /// Signal strength of a connected peripheral, in dBm.
+    func readRSSI(_ id: UUID) async throws -> Int {
+        try await onQueue { done in
+            guard let link = self.establishedLink(id, done) else { return }
+            self.enqueue(link, GattOp(.readRSSI) { result in
+                done(result.map { _ in link.lastRSSI ?? 0 })
+            })
+        }
+    }
+
     private func drainWrites(_ link: PeripheralLink) {
         while !link.unacknowledgedWrites.isEmpty && link.peripheral.canSendWriteWithoutResponse {
             let (characteristic, data, done) = link.unacknowledgedWrites.removeFirst()
@@ -689,6 +764,9 @@ final class BluetoothCore: NSObject, @unchecked Sendable {
         case .read(let characteristic): peripheral.readValue(for: characteristic)
         case .write(let characteristic, let data): peripheral.writeValue(data, for: characteristic, type: .withResponse)
         case .notify(let characteristic, let enabled): peripheral.setNotifyValue(enabled, for: characteristic)
+        case .discoverDescriptors(let characteristic): peripheral.discoverDescriptors(for: characteristic)
+        case .readDescriptor(let descriptor): peripheral.readValue(for: descriptor)
+        case .readRSSI: peripheral.readRSSI()
         }
 
         let slow = DispatchWorkItem { [weak self, weak link, weak op] in
@@ -710,7 +788,7 @@ final class BluetoothCore: NSObject, @unchecked Sendable {
         link.current = nil
         var fields: [String: Any] = ["device": link.name, "op": op.label, "ms": Int(Date().timeIntervalSince(op.started) * 1000)]
         if case .failure(let error) = result { fields["error"] = "\(error)" }
-        log("att", fields)
+        if case .readRSSI = op.kind {} else { log("att", fields) } // the Scanner samples RSSI every second
         op.completion(result)
         pump(link)
     }
@@ -786,7 +864,10 @@ extension BluetoothCore: CBCentralManagerDelegate, CBPeripheralDelegate {
             services: Set(uuids.map { BLEUUID.canonical($0) }),
             rssi: rssi == 127 ? nil : rssi,
             txPower: (advertisementData[CBAdvertisementDataTxPowerLevelKey] as? NSNumber)?.intValue,
-            manufacturerData: advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data
+            manufacturerData: advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data,
+            connectable: (advertisementData[CBAdvertisementDataIsConnectable] as? NSNumber)?.boolValue,
+            serviceData: Dictionary(uniqueKeysWithValues: ((advertisementData[CBAdvertisementDataServiceDataKey] as? [CBUUID: Data]) ?? [:])
+                .map { (BLEUUID.canonical($0.key), $0.value) })
         )
         for handler in scanners.values { handler(advertisement) }
         // A Zwift Click pod also shows up as the virtual OpenBikeControl remote that EZ BLE offers pages.
@@ -862,6 +943,24 @@ extension BluetoothCore: CBCentralManagerDelegate, CBPeripheralDelegate {
         guard let link = links[peripheral.identifier], let op = link.current,
               case .notify(let pending, _) = op.kind, pending === characteristic else { return }
         finish(link, op, error.map { .failure(WebBluetoothError.from($0, "Notifications")) } ?? .success(nil))
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didDiscoverDescriptorsFor characteristic: CBCharacteristic, error: Error?) {
+        guard let link = links[peripheral.identifier], let op = link.current,
+              case .discoverDescriptors(let pending) = op.kind, pending === characteristic else { return }
+        finish(link, op, error.map { .failure(WebBluetoothError.from($0, "Descriptor discovery")) } ?? .success(nil))
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor descriptor: CBDescriptor, error: Error?) {
+        guard let link = links[peripheral.identifier], let op = link.current,
+              case .readDescriptor(let pending) = op.kind, pending === descriptor else { return }
+        finish(link, op, error.map { .failure(WebBluetoothError.from($0, "Descriptor read")) } ?? .success(nil))
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
+        guard let link = links[peripheral.identifier], let op = link.current, case .readRSSI = op.kind else { return }
+        link.lastRSSI = RSSI.intValue
+        finish(link, op, error.map { .failure(WebBluetoothError.from($0, "RSSI")) } ?? .success(nil))
     }
 
     func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {
