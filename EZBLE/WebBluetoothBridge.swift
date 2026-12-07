@@ -189,6 +189,7 @@ final class WebBluetoothBridge: NSObject {
     init(space: Space) {
         self.space = space
         super.init()
+        if space == .dev { VirtualAdapter.shared.register(self) }
         _ = core.addListener { [weak self] event in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated { self?.receive(event) }
@@ -268,6 +269,127 @@ final class WebBluetoothBridge: NSObject {
         chooser.update(id: id, name: advertisement.name, rssi: advertisement.rssi, services: advertisement.services)
     }
 
+    // MARK: Virtual devices (Dev)
+
+    private struct Routed { let result: Any? }
+
+    private var virtualOnly: Bool { space == .dev && VirtualAdapter.shared.virtualOnly }
+
+    /// Dev's fake adapter. Virtual-only mode: the chooser and getDevices() list only virtual devices,
+    /// and real ones are out of reach. A granted virtual device is always served by the adapter.
+    private func handleVirtual(_ command: String, _ body: [String: Any], origin: String) async throws -> Routed? {
+        let adapter = VirtualAdapter.shared
+        switch command {
+        case "availability":
+            return virtualOnly ? Routed(result: true) : nil
+        case "getDevices":
+            let list = grants.values
+                .filter { $0.origin == origin && adapter.owns($0.peripheral) == virtualOnly }
+                .sorted { ($0.lastUsed ?? .distantPast) > ($1.lastUsed ?? .distantPast) }
+                .map(Self.describe)
+            return Routed(result: list)
+        case "requestDevice":
+            guard virtualOnly else { return nil }
+            let (peripheral, name, services) = try await chooseVirtualDevice(body["options"] as? [String: Any] ?? [:], origin: origin)
+            return Routed(result: Self.describe(grant(origin: origin, peripheral: peripheral, name: name, services: services, fingerprint: nil)))
+        default:
+            break
+        }
+        guard let device = body["device"] as? String, var granted = grants[device], granted.origin == origin else { return nil }
+        guard adapter.owns(granted.peripheral) else {
+            if virtualOnly { throw WebBluetoothError.network("Real Bluetooth is off: Dev is set to virtual devices only.") }
+            return nil
+        }
+        let id = granted.peripheral
+        switch command {
+        case "connect":
+            try await adapter.connect(id)
+            granted.lastUsed = Date()
+            grants[granted.id] = granted
+            return Routed(result: nil)
+        case "disconnect":
+            adapter.disconnect(id)
+            return Routed(result: nil)
+        case "forget":
+            adapter.disconnect(id)
+            grants[granted.id] = nil
+            return Routed(result: nil)
+        case "watchAdvertisements", "unwatchAdvertisements":
+            return Routed(result: nil)
+        case "getServices":
+            let uuid = (body["uuid"] as? String).map { BLEUUID.canonical($0) }
+            if let uuid, !granted.services.contains(uuid) {
+                throw WebBluetoothError.security("Origin is not allowed to access the service. Tip: Add the service UUID to 'optionalServices' in requestDevice() options.")
+            }
+            return Routed(result: try adapter.services(id, allowed: granted.services, only: uuid))
+        case "getCharacteristics":
+            guard let service = body["service"] as? String else { throw WebBluetoothError.type("Missing service.") }
+            return Routed(result: try adapter.characteristics(id, service: service, only: (body["uuid"] as? String).map { BLEUUID.canonical($0) }))
+        case "read":
+            guard let characteristic = body["characteristic"] as? String else { throw WebBluetoothError.type("Missing characteristic.") }
+            return Routed(result: try await adapter.read(id, characteristic: characteristic).base64EncodedString())
+        case "write":
+            guard let characteristic = body["characteristic"] as? String,
+                  let base64 = body["value"] as? String, let data = Data(base64Encoded: base64) else { throw WebBluetoothError.type("Invalid value.") }
+            try await adapter.write(id, characteristic: characteristic, data: data)
+            return Routed(result: nil)
+        case "notify":
+            guard let characteristic = body["characteristic"] as? String else { throw WebBluetoothError.type("Missing characteristic.") }
+            try await adapter.setNotify(id, characteristic: characteristic, enabled: (body["enable"] as? Bool) ?? true)
+            return Routed(result: nil)
+        default:
+            return nil
+        }
+    }
+
+    private func chooseVirtualDevice(_ options: [String: Any], origin: String) async throws -> (UUID, String?, Set<String>) {
+        guard chooser == nil else { throw WebBluetoothError.invalidState("A device chooser is already open.") }
+        let acceptAll = (options["acceptAllDevices"] as? Bool) ?? false
+        let filters = (options["filters"] as? [[String: Any]] ?? []).map { filter in
+            DeviceChooser.Filter(
+                services: (filter["services"] as? [String] ?? []).map { BLEUUID.canonical($0) },
+                name: filter["name"] as? String,
+                namePrefix: filter["namePrefix"] as? String
+            )
+        }
+        guard acceptAll || !filters.isEmpty else {
+            throw WebBluetoothError.type("Either 'filters' should be present or 'acceptAllDevices' should be true.")
+        }
+        let optional = Set((options["optionalServices"] as? [String] ?? []).map { BLEUUID.canonical($0) })
+        let allowed = acceptAll ? optional : optional.union(filters.flatMap(\.services))
+        let known = Set(grants.values.filter { $0.origin == origin }.map { $0.peripheral.uuidString })
+        let chooser = DeviceChooser(site: webView?.url?.host ?? "This page", acceptAllDevices: acceptAll, filters: filters, known: known)
+        for device in VirtualAdapter.shared.devices {
+            let services = Set(device.spec.services.map { BLEUUID.canonical($0.uuid) })
+            if acceptAll || chooser.matches(name: device.spec.name, services: services) {
+                chooser.update(id: device.id.uuidString, name: device.spec.name, rssi: -45, services: services)
+            }
+        }
+        self.chooser = chooser
+        defer {
+            self.chooser = nil
+            chooserContinuation = nil
+        }
+        let picked = try await withCheckedThrowingContinuation { chooserContinuation = $0 }
+        let name = VirtualAdapter.shared.device(picked)?.spec.name
+        return (picked, name, allowed)
+    }
+
+    /// A virtual device notified: delivered like a real notification.
+    func virtualValue(_ peripheral: UUID, _ characteristic: String, _ data: Data) {
+        for grant in grants.values where grant.peripheral == peripheral && grant.origin == pageOrigin {
+            enqueue(["type": "value", "device": grant.id, "characteristic": characteristic, "value": data.base64EncodedString()])
+            devTools?.add(.bluetooth, tag: "notify", title: label(grant.id, characteristic) + " (virtual)", detail: DevTools.hex(data))
+        }
+    }
+
+    func virtualDisconnected(_ peripheral: UUID) {
+        for grant in grants.values where grant.peripheral == peripheral && grant.origin == pageOrigin {
+            enqueue(["type": "disconnected", "device": grant.id])
+            devTools?.add(.bluetooth, .warning, tag: "event", title: "\(grant.name ?? "Device") disconnected (virtual)")
+        }
+    }
+
     // MARK: Inspector (Dev tools)
 
     /// "fenix 7 · 2a37" for a device id and characteristic id.
@@ -311,7 +433,8 @@ final class WebBluetoothBridge: NSObject {
             if device != nil { title += " " + label(device, nil) }
         }
         if let error { detail = detail.isEmpty ? error : "\(detail) · \(error)" }
-        devTools.add(.bluetooth, error == nil ? .info : .error, tag: "call", title: title, detail: detail, ms: ms)
+        let virtual = device.flatMap { grants[$0] }.map { VirtualAdapter.shared.owns($0.peripheral) } ?? (command == "requestDevice" && virtualOnly)
+        devTools.add(.bluetooth, error == nil ? .info : .error, tag: virtual ? "call · virtual" : "call", title: title, detail: detail, ms: ms)
     }
 
     // MARK: Site permission (Browse)
@@ -578,6 +701,7 @@ final class WebBluetoothBridge: NSObject {
 
     /// `origin` is scoped to this bridge's mode (saved devices); `site` is the page's own origin.
     private func handle(_ command: String, _ body: [String: Any], origin: String, site: String) async throws -> Any? {
+        if space == .dev, let routed = try await handleVirtual(command, body, origin: origin) { return routed.result }
         if command != "availability" && command != "getDevices" && command != "requestDevice" && isDenied(site) {
             throw Self.denied
         }
@@ -741,6 +865,18 @@ extension WebBluetoothBridge: WKScriptMessageHandlerWithReply {
             // PP-08: EZ BLE's page in iOS Settings (Bluetooth permission), for the page's "Open Settings" button.
             guard let url = URL(string: UIApplication.openSettingsURLString) else { return (false, nil) }
             return (await UIApplication.shared.open(url), nil)
+        case "virtual":
+            // EZBLE.virtual: Dev's fake adapter, controlled by the page (automated tests).
+            guard space == .dev else { return (nil, "NotSupportedError: Virtual devices are available in EZ BLE's Dev mode.") }
+            do {
+                let result = try VirtualAdapter.shared.handle(body)
+                devTools?.add(.bluetooth, tag: "virtual", title: "EZBLE.virtual.\(body["op"] as? String ?? "?")")
+                return (result, nil)
+            } catch let error as WebBluetoothError {
+                return (nil, "\(error)")
+            } catch {
+                return (nil, "TypeError: \(error)")
+            }
         case "share":
             // Handled before the request log below: file payloads can be tens of MB.
             guard let shareHandler else { return (nil, "NotAllowedError: Sharing isn't available here.") }

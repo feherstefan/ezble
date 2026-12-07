@@ -44,6 +44,7 @@ final class DevToolsTests: XCTestCase {
         field.tap()
         field.typeText("6 * 7\n")
         XCTAssertTrue(app.staticTexts["42"].waitForExistence(timeout: 5), "Console result missing")
+        field.tap() // Return closed the keyboard; tap for the next command
         field.typeText("fetch('/samples/web-bluetooth/'); console.warn('hello from the page')\n")
         XCTAssertTrue(app.staticTexts["hello from the page"].waitForExistence(timeout: 5), "console.warn not captured")
         shot(app, "console")

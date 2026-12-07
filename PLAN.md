@@ -161,4 +161,9 @@ EZ BLE has three modes: Browse, Dev and Ride, picked from the ⋯ menu. The full
   - **Features:** search by service, a minimum-signal filter, decoded advertisements, the RSSI graph, plain readings of standard characteristics, descriptors, numeric write formats with a write-type choice, and session export.
   - Verified with ScannerTests against a real device.
 - [ ] Not yet checked with hardware: opening the trainer in the Scanner while a page is riding with it (the page must stay connected).
-- [ ] Next: Stage 4, virtual devices (fake adapter first).
+- [x] Stage 4a, virtual devices (fake adapter): a Virtual tab in the drawer and a "virtual devices only" switch for Dev.
+  - **Devices:** presets (HR strap, FTMS trainer with control-point answers, power meter, battery) or JSON; values change only when set.
+  - **Faults:** fail the next connect, read or write; latency; disconnect.
+  - **Page API:** `EZBLE.virtual` (enable, add, list, setValue, fault, remove), Dev only.
+  - Verified end to end on the iPhone with Google's notifications sample: the page paired with a virtual strap and got a pushed value.
+- [ ] Stage 4b: the iPhone as a real peripheral (CBPeripheralManager GATT server, advertising name and service UUIDs only).
