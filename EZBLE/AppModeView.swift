@@ -69,7 +69,7 @@ extension WKWebView {
 /// Builds the app's web views with the Web Bluetooth shim installed.
 @MainActor
 enum WebViewFactory {
-    static func make(bridge: WebBluetoothBridge, appMode: Bool) -> WKWebView {
+    static func make(bridge: WebBluetoothBridge, appMode: Bool, devTools: DevTools? = nil) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = bridge.space.dataStore // WEB-02: persistent, one per mode
         config.allowsInlineMediaPlayback = true
@@ -89,6 +89,12 @@ enum WebViewFactory {
         #endif
         scripts.addUserScript(WKUserScript(source: WebBluetoothPolyfill.source, injectionTime: .atDocumentStart,
                                            forMainFrameOnly: true, in: .page))
+        if let devTools {
+            // Dev only: console, errors and network requests for the tools drawer.
+            scripts.addUserScript(WKUserScript(source: DevConsoleScript.source, injectionTime: .atDocumentStart,
+                                               forMainFrameOnly: true, in: .page))
+            scripts.add(DevConsoleHandler(tools: devTools), contentWorld: .page, name: DevConsoleScript.handlerName)
+        }
         if appMode {
             scripts.addUserScript(WKUserScript(source: AppMode.touchScript, injectionTime: .atDocumentEnd,
                                                forMainFrameOnly: true, in: .page))

@@ -147,4 +147,11 @@ EZ BLE has three modes: Browse, Dev and Ride, picked from the ⋯ menu. The full
 - **Scope:** Ride PiP is Ride only; the Zwift Click V2 virtual remote is offered in every mode.
 - Leaving Ride (the round exit button) goes straight back to Browse.
 - [x] Verified on the iPhone 17 Pro with UI tests: the chooser, switching every way, Dev's Scanner, leaving Ride to Browse, Settings, the Browse prompt with Allow once (nothing saved), Ride still logged in with the trainer connected, Ride PiP, and the text-field crash regression.
-- [ ] Next: Stage 2, the Dev tools drawer (Web Bluetooth inspector, console, site tools).
+- [x] Stage 2, the Dev tools drawer: the DEV badge opens a half-height drawer.
+  - **Bluetooth:** every page call with names, bytes, timings and errors, plus notifications and native events.
+  - **Console:** console output, errors and a JS command line, from a native script; no third-party code.
+  - **Network:** fetch and XHR requests.
+  - **Site:** user agent, saved devices with Forget, clearing the site's data.
+  - Logs export through the share sheet. Recording runs only in Dev.
+  - Verified with DevToolsTests on the iPhone.
+- [ ] Next: Stage 3, the better Scanner (shared Bluetooth manager, decoded advertisements, filters, RSSI graph, descriptors, log export).

@@ -46,7 +46,7 @@ Both are 1080p with captions. They're built in code from the app's design system
 | Mode | For | Web Bluetooth |
 |---|---|---|
 | **Browse** | Everyday browsing | Asks once per site: Allow, Allow once or Don't allow (change it in Settings) |
-| **Dev** | Building BLE devices and Web Bluetooth apps: the browser plus the Scanner, Web Inspector in release builds | Allowed without asking |
+| **Dev** | Building BLE devices and Web Bluetooth apps: the browser plus a tools drawer (Bluetooth inspector, console, network, site), the Scanner, and Web Inspector in release builds | Allowed without asking |
 | **Ride** | suffer.online full screen | Allowed without asking |
 
 A new install opens on a chooser with the three modes; after that, EZ BLE opens in the mode set in **Settings → Open in**.
@@ -108,7 +108,13 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
 
 **Modes.** The ⋯ menu lists Browse, Dev and Ride (the current one ticked) and Settings. In Ride, the small round button in the safe area goes straight back to Browse. Switching away from a mode closes its page; it reloads when you come back. Ride stays open during a workout.
 
-**Browse and Dev.** Type an address or a search in the address bar. In Dev, the **DEV** badge beside the address bar opens the tools (the Scanner for now).
+**Browse and Dev.** Type an address or a search in the address bar. In Dev, the **DEV** badge beside the address bar opens the **tools drawer** for the page you're on. It opens at half height, so the page stays usable above it, and drags up to full height:
+- **Bluetooth:** a live inspector of every Web Bluetooth call the page makes (`requestDevice`, connect, discovery, reads, writes, notifications), with device and characteristic names, bytes in hex, timings and errors, plus native events such as scans and ATT operations.
+- **Console:** the page's console output, uncaught errors and unhandled rejections, and a command line that runs JavaScript in the page.
+- **Network:** the page's `fetch` and XHR requests, with status and duration.
+- **Site:** the address, the user agent, the devices this site may use in Dev (Forget), and clearing the site's Dev data.
+
+Each log can be cleared or exported through the share sheet. The Scanner opens from the drawer's header.
 
 **Settings.** Where EZ BLE opens, which sites may use Bluetooth in Browse (swipe a site to reset it), and Ride picture-in-picture.
 
@@ -247,6 +253,7 @@ Each has a README. You drive them by appending commands to a file, for example `
 | Path | What's there |
 |---|---|
 | `EZBLE/EZBLEApp.swift` | App entry; audio session, launch timing |
+| `EZBLE/DevTools.swift` | Dev's tools drawer: the Bluetooth inspector, console and network capture, site tools |
 | `EZBLE/Modes.swift` | The three modes, the mode controller, first-launch chooser, Settings, site permissions |
 | `EZBLE/BrowserView.swift` | The browser of Browse and Dev: address bar, ⋯ menu, device chooser UI |
 | `EZBLE/AppModeView.swift` | suffer.online app mode, web view factory, root view |

@@ -37,7 +37,8 @@ final class ModesTests: XCTestCase {
         app.buttons["Dev"].tap()
         XCTAssertTrue(app.buttons["Dev tools"].waitForExistence(timeout: 10), "Dev mode didn't open")
 
-        app.buttons["Dev tools"].tap() // the DEV badge opens the tools
+        app.buttons["Dev tools"].tap() // the DEV badge opens the tools drawer
+        app.buttons["Open the Scanner"].tap()
         XCTAssertTrue(app.navigationBars["EZ BLE"].waitForExistence(timeout: 10), "Scanner didn't open")
         shot(app, "scanner")
 
