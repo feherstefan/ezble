@@ -41,6 +41,16 @@ Both are 1080p with captions. They're built in code from the app's design system
 
 ## Features
 
+**Three modes**, picked from the ⋯ menu. Each keeps its own logins, cookies, history and saved devices:
+
+| Mode | For | Web Bluetooth |
+|---|---|---|
+| **Browse** | Everyday browsing | Asks once per site: Allow, Allow once or Don't allow (change it in Settings) |
+| **Dev** | Building BLE devices and Web Bluetooth apps: the browser plus the Scanner, Web Inspector in release builds | Allowed without asking |
+| **Ride** | suffer.online full screen | Allowed without asking |
+
+A new install opens on a chooser with the three modes; after that, EZ BLE opens in the mode set in **Settings → Open in**.
+
 **Web Bluetooth for any secure site**
 - `requestDevice()` with filters, `optionalServices` and `acceptAllDevices`, shown as a native device chooser.
 - GATT: services, characteristics, `readValue`, `writeValueWithResponse` / `WithoutResponse`, notifications and indications.
@@ -54,9 +64,9 @@ Both are 1080p with captions. They're built in code from the app's design system
 - Background Bluetooth: links stay up when you leave the app mid-workout. Events received in the background are held and delivered on return, keeping only the latest value per characteristic.
 - Screen Wake Lock (`navigator.wakeLock`) backed by the app, so the screen stays on during a workout.
 
-**suffer.online app mode**
+**Ride: suffer.online app mode**
 - Full screen and edge to edge, with no browser chrome. During a workout the home indicator hides and edge swipes are deferred, so a stray swipe can't end the ride.
-- Opens straight into app mode at launch (can be turned off in the ⋯ menu).
+- Opening suffer.online in Browse or Dev shows an "Open in Ride" banner.
 - Sign-in pages, files, the share sheet and external links each open in the right native UI.
 - The page reloads itself if its web process crashes.
 
@@ -96,11 +106,15 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
 
 ## Using EZ BLE
 
-**Browser.** Type an address or a search in the address bar. The ⋯ menu has Open suffer.online, Scanner, Home, and switches for **Open suffer.online at launch** and **Ride picture-in-picture**.
+**Modes.** The ⋯ menu lists Browse, Dev and Ride (the current one ticked) and Settings. In Ride, the small round button in the safe area goes straight back to Browse. Switching away from a mode closes its page; it reloads when you come back. Ride stays open during a workout.
+
+**Browse and Dev.** Type an address or a search in the address bar. In Dev, the **DEV** badge beside the address bar opens the tools (the Scanner for now).
+
+**Settings.** Where EZ BLE opens, which sites may use Bluetooth in Browse (swipe a site to reset it), and Ride picture-in-picture.
 
 **Pairing.** When a page asks for a device, EZ BLE shows a chooser. Live devices are listed first, then the ones you used most recently, then the strongest signals; rows never jump while you're choosing.
 
-**App mode.** suffer.online opens full screen. The small round button in the safe area leaves app mode. It's hidden while a workout runs (while the page holds a wake lock).
+**Ride.** suffer.online opens full screen. The round button that goes back to Browse is hidden while a workout runs (while the page holds a wake lock).
 
 **Ride PiP.** Start a workout, then go to the Home Screen: the card floats out on its own. Return to EZ BLE and it goes away.
 
@@ -146,6 +160,7 @@ if (window.EZBLE) {
 ### Differences from Chrome
 - Only **secure top-level pages** get Bluetooth: HTTPS, or `http://localhost`. Iframes don't get `navigator.bluetooth`, and plain-HTTP pages are refused with `SecurityError`.
 - `requestDevice()` doesn't need a user gesture.
+- In Browse mode, the first `requestDevice()` from a site asks the rider first. "Don't allow" rejects with `NotAllowedError`, and `getDevices()` then returns an empty list.
 - Descriptors aren't supported (`getDescriptor()` rejects with `NotSupportedError`).
 - `navigator.wakeLock` is provided by the app and works without a gesture. It's released when the page is hidden, as the spec requires.
 - `navigator.share()` / `canShare()` accept files and open the iOS share sheet.
@@ -201,14 +216,16 @@ xcrun devicectl device process launch --console --terminate-existing --device <u
 
 The same log is available to the page through `EZBLE.onLog()`.
 
-**Launch arguments** (the first three exist in Debug builds only):
+**Launch arguments** (all but `-startMode` exist in Debug builds only):
 
 | Argument | Effect |
 |---|---|
 | `-design-demo` | Walks the native screens in light and dark, saving screenshots to the app's Documents/design |
 | `-replay` | Replaces Bluetooth in app mode with a simulated FTMS trainer |
 | `-pip-demo` | Feeds a synthetic ride into the PiP card |
-| `-openAppModeAtLaunch <false/>` | Starts in the browser instead of app mode |
+| `-startMode browse\|dev\|ride` | Starts in that mode, without changing the saved default |
+| `-firstLaunch` | Shows the first-launch mode chooser; the pick isn't saved |
+| `-openURL <url>` | Opens that page in Browse or Dev |
 
 **UI tests** (`EZBLEUITests`) run on a real device. `BrowserSearchCrashTests` covers a regression from tapping a page's text fields; `RidePiPTests` checks that the card floats when you go to the Home Screen.
 
@@ -230,7 +247,8 @@ Each has a README. You drive them by appending commands to a file, for example `
 | Path | What's there |
 |---|---|
 | `EZBLE/EZBLEApp.swift` | App entry; audio session, launch timing |
-| `EZBLE/BrowserView.swift` | The browser: address bar, ⋯ menu, device chooser UI |
+| `EZBLE/Modes.swift` | The three modes, the mode controller, first-launch chooser, Settings, site permissions |
+| `EZBLE/BrowserView.swift` | The browser of Browse and Dev: address bar, ⋯ menu, device chooser UI |
 | `EZBLE/AppModeView.swift` | suffer.online app mode, web view factory, root view |
 | `EZBLE/WebBluetoothPolyfill.swift` | The injected JavaScript: `navigator.bluetooth`, `wakeLock`, `share`, `window.EZBLE` |
 | `EZBLE/WebBluetoothBridge.swift` | Message handler, per-site grants, device chooser model |

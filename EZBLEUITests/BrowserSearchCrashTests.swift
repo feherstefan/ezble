@@ -10,7 +10,7 @@ final class BrowserSearchCrashTests: XCTestCase {
     func testTappingDuckDuckGoSearchDoesNotCrash() throws {
         let app = XCUIApplication()
         // Start in browser mode, not suffer.online's app mode (UserDefaults argument domain).
-        app.launchArguments = ["-openAppModeAtLaunch", "<false/>"] // a plist bool, so older builds read it too
+        app.launchArguments = ["-startMode", "browse", "-openAppModeAtLaunch", "<false/>"] // older builds read the second
         app.launch()
 
         // Go to DuckDuckGo through the browser's menu: ⋯ → Home (in every build since Phase 3).

@@ -22,13 +22,15 @@ final class BackgroundCoordinator {
     static let releaseAfter: Duration = .seconds(600)
     static let saveGrace: TimeInterval = 5
 
-    private let bridges: [WebBluetoothBridge]
+    /// The live web views' bridges; the set changes as modes open and close.
+    private let liveBridges: () -> [WebBluetoothBridge]
+    private var bridges: [WebBluetoothBridge] { liveBridges() }
     private var releaseTask: Task<Void, Never>?
     private var saveTask: UIBackgroundTaskIdentifier = .invalid
     private var enteredBackground: Date?
 
-    init(bridges: [WebBluetoothBridge]) {
-        self.bridges = bridges
+    init(bridges: @escaping () -> [WebBluetoothBridge]) {
+        liveBridges = bridges
     }
 
     func didEnterBackground() {
