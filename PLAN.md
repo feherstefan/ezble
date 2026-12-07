@@ -170,3 +170,12 @@ EZ BLE has three modes: Browse, Dev and Ride, picked from the ⋯ menu. The full
   - **How it works:** a CBPeripheralManager GATT server answers reads from the device's current values, takes writes (an FTMS control point replies), notifies subscribers when a value changes, and applies faults.
   - **What iOS leaves out:** reserved services (Device Information, Battery, GAP, GATT) aren't published, because iOS serves its own. It advertises only in the foreground.
   - **Verified with `Tools/CentralProbe` on a Mac:** it found "Virtual HR strap", connected and subscribed, got 140 bpm, then 99 bpm when it was set on the iPhone.
+
+## App Store 1.0 (December 2026)
+
+Decided: free, Utilities, iPhone only, bundle ID `com.stevonko.ezble`, TestFlight first. Privacy and support pages are on GitHub Pages (`docs/`). The icon is the Velodrome (source `AppStore/icon.svg`). The listing and review notes are in `AppStore/listing.md`.
+- [x] Version 1.0, iPhone only, privacy manifest (UserDefaults CA92.1, no tracking, no data collected), `ITSAppUsesNonExemptEncryption` = NO, Utilities category, app icon.
+- [ ] The paid Developer Program team in Xcode; switch `DEVELOPMENT_TEAM` to it.
+- [ ] App record in App Store Connect; GitHub Pages on (main, /docs).
+- [ ] The suffer.online developer's written OK, and a reviewer account if suffer.online needs one.
+- [ ] Archive, upload, TestFlight on the iPhone; 6.9" screenshots; submit.

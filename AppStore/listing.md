@@ -1,0 +1,81 @@
+# EZ BLE: App Store listing (1.0)
+
+Paste these into App Store Connect. Character limits are in brackets.
+
+## App information
+- **Name** [30]: EZ BLE
+- **Subtitle** [30]: Web Bluetooth browser
+- **Category:** Utilities. Secondary (optional): Health & Fitness.
+- **Price:** Free. No in-app purchases.
+- **Privacy policy URL:** https://feherstefan.github.io/ezble/privacy
+- **Support URL:** https://feherstefan.github.io/ezble/support
+- **Marketing URL** (optional): https://github.com/feherstefan/ezble
+- **Copyright:** 2026 feherstefan
+
+## Promotional text [170]
+Web Bluetooth on iPhone: pair your smart trainer, heart-rate strap or power meter with web apps that only worked in Chrome until now.
+
+## Description [4000]
+EZ BLE is a web browser for iPhone with Web Bluetooth built in. Websites written for Chrome's Web Bluetooth can now connect to your smart trainer, heart-rate strap, power meter, handlebar remote and other Bluetooth Low Energy devices on iPhone, unchanged.
+
+THREE MODES
+• Browse: an everyday browser. A site asks before it can use your Bluetooth devices, and you choose Allow, Allow once or Don't allow.
+• Ride: suffer.online full screen, built for indoor workouts. Your trainer reconnects without a tap. A stray swipe can't end a workout. When you switch apps mid-ride, a picture-in-picture card keeps showing your power, cadence and heart rate.
+• Dev: tools for people building Bluetooth devices and Web Bluetooth apps:
+  – a live inspector of every Bluetooth call a page makes, with bytes and timings;
+  – the page's console and network requests;
+  – a Bluetooth scanner with decoded advertisements, a signal graph and descriptors;
+  – virtual devices for testing without hardware, which the iPhone can also advertise as a real Bluetooth device.
+
+BUILT FOR LONG RIDES
+• Each device gets an operation queue with timeouts, so a silent device can't freeze the page.
+• Saved devices reconnect at launch, with no picker.
+• Bluetooth stays connected when you leave the app during a workout.
+• The screen stays awake while a workout runs.
+
+HANDLEBAR REMOTES
+OpenBikeControl remotes work through Web Bluetooth. Zwift Click V2 controllers connect too: EZ BLE offers them to websites as an OpenBikeControl remote.
+
+PRIVATE BY DESIGN
+No accounts, no analytics, no tracking. EZ BLE only loads the sites you open. Each mode keeps its own website data, and saved devices are kept per site.
+
+Open source (MIT). EZ BLE isn't affiliated with Zwift or Apple. Zwift and Zwift Click are trademarks of Zwift, Inc.
+
+## Keywords [100, comma-separated, no spaces needed]
+web bluetooth,ble,browser,smart trainer,ftms,heart rate,power meter,cycling,indoor,scanner,gatt
+
+## What's new (1.0)
+First release.
+
+## Age rating
+Answer the questionnaire honestly. The one "yes" is **Unrestricted Web Access** (EZ BLE is a browser), which sets the rating the way it does for other browsers. Everything else is "None".
+
+## App privacy (nutrition label)
+**Data Not Collected.** EZ BLE itself collects nothing. Websites opened in it, suffer.online included, are third parties with their own policies (see the privacy policy).
+
+## Screenshots
+6.9" iPhone (1320 × 2868), 3–10 images. Planned:
+1. Ride: suffer.online full screen.
+2. The device chooser (pairing).
+3. Ride picture-in-picture over the Home Screen.
+4. Dev tools: the Bluetooth inspector.
+5. Dev: the Scanner with a device's signal graph.
+6. Dev: virtual devices.
+7. The mode chooser.
+
+## App Review notes
+EZ BLE is a WebKit browser that adds the standard Web Bluetooth API (navigator.bluetooth) to secure web pages, backed by CoreBluetooth, like Bluefy and WebBLE. It has three modes, switched from the ⋯ menu (top right).
+
+How to try it without any Bluetooth hardware:
+1. Open the ⋯ menu → Dev.
+2. Tap the DEV badge (top left) to open the tools drawer, choose the Virtual tab, tap Add → Heart-rate strap, and turn on "Virtual devices only".
+3. Close the drawer, open https://googlechrome.github.io/samples/web-bluetooth/notifications.html, type heart_rate and heart_rate_measurement in the two fields, and tap Start notifications. Pick "Virtual HR strap" in the device list.
+4. Back in the Virtual tab, open the strap, change the heart-rate value and tap "Set & notify". The page shows the new value.
+
+Background modes:
+- bluetooth-central: keeps a smart trainer connected when the rider briefly leaves the app during a workout in Ride mode, so the trainer doesn't lose its resistance setting.
+- audio: required by iOS to start picture-in-picture automatically. EZ BLE shows a silent card with live power, cadence and heart rate when the rider leaves mid-workout. It never plays audio in the background. The card can be turned off in Settings.
+
+Ride mode opens suffer.online, an indoor-cycling web app, with the permission of its developer. [TO CONFIRM with the developer before submitting: whether a reviewer can try Ride without an account, or a demo account to put here.]
+
+Bluetooth is used only when a page requests a device and the user picks one in EZ BLE's chooser, or in Dev mode's tools. In Browse mode each site must be allowed first.

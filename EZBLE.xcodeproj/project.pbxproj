@@ -17,32 +17,32 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		EB0000000000000000000020 /* EZBLEUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EZBLEUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EB0000000000000000000004 /* EZBLE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EZBLE.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EB0000000000000000000020 /* EZBLEUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EZBLEUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		EB0000000000000000000021 /* EZBLEUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = EZBLEUITests;
-			sourceTree = "<group>";
-		};
 		EB000000000000000000000A /* EZBLE */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = EZBLE;
 			sourceTree = "<group>";
 		};
+		EB0000000000000000000021 /* EZBLEUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = EZBLEUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		EB0000000000000000000023 /* Frameworks */ = {
+		EB0000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EB0000000000000000000003 /* Frameworks */ = {
+		EB0000000000000000000023 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -73,6 +73,28 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		EB0000000000000000000005 /* EZBLE */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EB000000000000000000000B /* Build configuration list for PBXNativeTarget "EZBLE" */;
+			buildPhases = (
+				EB0000000000000000000006 /* Sources */,
+				EB0000000000000000000003 /* Frameworks */,
+				EB0000000000000000000007 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				EB000000000000000000000A /* EZBLE */,
+			);
+			name = EZBLE;
+			packageProductDependencies = (
+			);
+			productName = EZBLE;
+			productReference = EB0000000000000000000004 /* EZBLE.app */;
+			productType = "com.apple.product-type.application";
+		};
 		EB0000000000000000000025 /* EZBLEUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EB0000000000000000000028 /* Build configuration list for PBXNativeTarget "EZBLEUITests" */;
@@ -95,28 +117,6 @@
 			productName = EZBLEUITests;
 			productReference = EB0000000000000000000020 /* EZBLEUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
-		};
-		EB0000000000000000000005 /* EZBLE */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = EB000000000000000000000B /* Build configuration list for PBXNativeTarget "EZBLE" */;
-			buildPhases = (
-				EB0000000000000000000006 /* Sources */,
-				EB0000000000000000000003 /* Frameworks */,
-				EB0000000000000000000007 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				EB000000000000000000000A /* EZBLE */,
-			);
-			name = EZBLE;
-			packageProductDependencies = (
-			);
-			productName = EZBLE;
-			productReference = EB0000000000000000000004 /* EZBLE.app */;
-			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
@@ -158,14 +158,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		EB0000000000000000000024 /* Resources */ = {
+		EB0000000000000000000007 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EB0000000000000000000007 /* Resources */ = {
+		EB0000000000000000000024 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -175,14 +175,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		EB0000000000000000000022 /* Sources */ = {
+		EB0000000000000000000006 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		EB0000000000000000000006 /* Sources */ = {
+		EB0000000000000000000022 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -200,40 +200,6 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		EB0000000000000000000029 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 8DM4FRNWT4;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stevonko.ezbleUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = EZBLE;
-			};
-			name = Debug;
-		};
-		EB000000000000000000002A /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 8DM4FRNWT4;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.stevonko.ezbleUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = EZBLE;
-			};
-			name = Release;
-		};
 		EB000000000000000000000D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -293,6 +259,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "EZBLE-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "EZ BLE";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "EZ BLE connects to your smart trainer, heart-rate strap and other Bluetooth devices when a website asks for them. In Dev mode it can also act as a Bluetooth test device.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -301,12 +268,12 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stevonko.ezble;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -322,6 +289,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "EZBLE-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "EZ BLE";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "EZ BLE connects to your smart trainer, heart-rate strap and other Bluetooth devices when a website asks for them. In Dev mode it can also act as a Bluetooth test device.";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -330,27 +298,52 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.stevonko.ezble;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		EB0000000000000000000029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8DM4FRNWT4;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stevonko.ezbleUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = EZBLE;
+			};
+			name = Debug;
+		};
+		EB000000000000000000002A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 8DM4FRNWT4;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.stevonko.ezbleUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = EZBLE;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		EB0000000000000000000028 /* Build configuration list for PBXNativeTarget "EZBLEUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				EB0000000000000000000029 /* Debug */,
-				EB000000000000000000002A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		EB000000000000000000000B /* Build configuration list for PBXNativeTarget "EZBLE" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -365,6 +358,15 @@
 			buildConfigurations = (
 				EB000000000000000000000D /* Debug */,
 				EB000000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EB0000000000000000000028 /* Build configuration list for PBXNativeTarget "EZBLEUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EB0000000000000000000029 /* Debug */,
+				EB000000000000000000002A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
