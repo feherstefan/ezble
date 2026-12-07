@@ -47,6 +47,12 @@ web bluetooth,ble,browser,smart trainer,ftms,heart rate,power meter,cycling,indo
 ## What's new (1.0)
 First release.
 
+## What's new (1.0.1)
+Security and reliability fixes:
+• "Allow once" now lasts only for that visit, and resetting a site in Settings also removes its saved devices.
+• Zwift Click controllers pair with EZ BLE, so only your own controllers reconnect.
+• Sites can only reach the Bluetooth services they asked for.
+
 ## Age rating
 Answer the questionnaire honestly. The one "yes" is **Unrestricted Web Access** (EZ BLE is a browser), which sets the rating the way it does for other browsers. Everything else is "None".
 
