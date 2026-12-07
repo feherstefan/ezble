@@ -20,7 +20,7 @@ final class DevTools {
     }
 
     enum Tab: String, CaseIterable, Identifiable {
-        case bluetooth = "Bluetooth", console = "Console", network = "Network", site = "Site"
+        case bluetooth = "Inspector", scanner = "Scanner", console = "Console", network = "Network", site = "Site"
         var id: Self { self }
     }
 
@@ -38,7 +38,7 @@ final class DevTools {
         case .bluetooth: bluetooth
         case .console: console
         case .network: network
-        case .site: []
+        case .scanner, .site: []
         }
     }
 
@@ -48,7 +48,7 @@ final class DevTools {
         case .bluetooth: append(&bluetooth, entry)
         case .console: append(&console, entry)
         case .network: append(&network, entry)
-        case .site: break
+        case .scanner, .site: break
         }
     }
 
@@ -62,7 +62,7 @@ final class DevTools {
         case .bluetooth: bluetooth = []
         case .console: console = []
         case .network: network = []
-        case .site: break
+        case .scanner, .site: break
         }
     }
 
@@ -212,7 +212,6 @@ final class DevConsoleHandler: NSObject, WKScriptMessageHandler {
 struct DevDrawer: View {
     let model: BrowserModel
     let tools: DevTools
-    let onOpenScanner: () -> Void
     @State private var tab: DevTools.Tab = .bluetooth
     @State private var filter = ""
     @State private var command = ""
@@ -224,6 +223,8 @@ struct DevDrawer: View {
             Group {
                 if tab == .site {
                     DevSiteTab(model: model)
+                } else if tab == .scanner {
+                    ScanView()
                 } else {
                     DevLogList(tools: tools, tab: tab, filter: filter)
                     if tab == .console { commandLine } else { filterField }
@@ -240,10 +241,7 @@ struct DevDrawer: View {
                 Text("Dev tools")
                     .font(.lapBoard(.headline))
                 Spacer()
-                Button("Scanner", systemImage: "dot.radiowaves.left.and.right", action: onOpenScanner)
-                    .labelStyle(.iconOnly)
-                    .accessibilityLabel("Open the Scanner")
-                if tab != .site {
+                if tab != .site && tab != .scanner {
                     ShareLink(item: tools.export(tab)) { Image(systemName: "square.and.arrow.up") }
                         .accessibilityLabel("Export the \(tab.rawValue) log")
                     Button("Clear", systemImage: "trash") { tools.clear(tab) }
@@ -345,6 +343,7 @@ struct DevLogList: View {
         case .bluetooth: "dot.radiowaves.left.and.right"
         case .console: "terminal"
         case .network: "network"
+        case .scanner: "dot.radiowaves.left.and.right"
         case .site: "globe"
         }
     }
@@ -354,7 +353,7 @@ struct DevLogList: View {
         case .bluetooth: "Every Web Bluetooth call the page makes shows here, with bytes and timings."
         case .console: "The page's console messages and errors show here. Run JavaScript below."
         case .network: "The page's fetch and XHR requests show here."
-        case .site: ""
+        case .scanner, .site: ""
         }
     }
 }

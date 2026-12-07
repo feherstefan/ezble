@@ -174,7 +174,6 @@ struct BrowserView: View {
     let model: BrowserModel
     let onSelectMode: (Space) -> Void
     let onSettings: () -> Void
-    let onOpenScanner: () -> Void
     let onOpenInRide: (URL) -> Void
 
     @State private var addressText = ""
@@ -287,10 +286,7 @@ struct BrowserView: View {
         .deviceChooserSheet(model.bridge, enabled: !showTools)
         .sheet(isPresented: $showTools) {
             if let tools = model.devTools {
-                DevDrawer(model: model, tools: tools) {
-                    showTools = false
-                    onOpenScanner()
-                }
+                DevDrawer(model: model, tools: tools)
                 .presentationDetents([.medium, .large])
                 .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                 .presentationDragIndicator(.visible)
