@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 1646" width="3840" height="1646">
+  <!-- The app icon's velodrome, stretched to a full track: côte d'azur ground, ink track,
+       blue stayers' line, red sprinters' line, and one rider on the red line (live). -->
+  <rect width="3840" height="1646" fill="#8FCBE8"/>
+  <rect x="240" y="119" width="3360" height="1408" rx="704" fill="#121316"/>
+  <rect x="394" y="273" width="3052" height="1100" rx="550" fill="none" stroke="#7FA2F5" stroke-width="77"/>
+  <rect x="548" y="427" width="2744" height="792" rx="396" fill="none" stroke="#FF5A5F" stroke-width="77"/>
+  <rect x="724" y="603" width="2392" height="440" rx="220" fill="#8FCBE8"/>
+  <!-- the rider: on the sprinters' line, right of centre so a cropped header keeps it -->
+  <circle cx="2240" cy="427" r="92" fill="#121316"/>
+  <circle cx="2240" cy="427" r="62" fill="#F4F1EA"/>
+</svg>
