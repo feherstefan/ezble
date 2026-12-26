@@ -4,7 +4,7 @@ title: EZ BLE privacy policy
 
 # EZ BLE privacy policy
 
-Last updated: 7 December 2026
+Last updated: 26 December 2026
 
 **EZ BLE collects no personal data.** It has no accounts, analytics, advertising or tracking, and it sends nothing to any server of its own. The developer never receives information about you or how you use the app.
 
