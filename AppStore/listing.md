@@ -75,7 +75,7 @@ Two sets with the same seven images, in this order. Upload the one for the size 
 4. `4-inspector.png`: Dev tools, the Bluetooth inspector with live notifications.
 5. `5-scanner-device.png`: the Scanner, a trainer with its signal graph.
 6. `6-virtual-devices.png`: virtual devices.
-7. `7-modes.png`: the mode chooser. [RETAKE for 1.0.2: it still describes Ride as "suffer.online full screen".]
+7. `7-modes.png`: the mode chooser.
 
 Taken on an iPhone 17 Pro with real devices (`EZBLEUITests/ScreenshotTests.swift`).
 
