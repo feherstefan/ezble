@@ -69,7 +69,7 @@ Two sets with the same seven images, in this order. Upload the one for the size 
 - `AppStore/screenshots/6.9/`: 1320 × 2868, the large-display iPhones (Pro Max). Scaled up from the 6.3" captures.
 - `AppStore/screenshots/6.3/`: 1206 × 2622, "iPhone with Dynamic Island, medium display". The original captures.
 
-1. `1-ride.png`: Ride with suffer.online, full screen. [RETAKE for 1.0.2: it shows the dark bands above and below the page.]
+1. `1-ride.png`: Ride with suffer.online, full screen.
 2. `2-pair-a-device.png`: the device chooser with a real trainer.
 3. `3-picture-in-picture.png`: Ride's picture-in-picture over another app.
 4. `4-inspector.png`: Dev tools, the Bluetooth inspector with live notifications.
@@ -77,7 +77,7 @@ Two sets with the same seven images, in this order. Upload the one for the size 
 6. `6-virtual-devices.png`: virtual devices.
 7. `7-modes.png`: the mode chooser.
 
-Taken on an iPhone 17 Pro with real devices (`EZBLEUITests/ScreenshotTests.swift`).
+Taken on an iPhone 17 Pro with real devices (`EZBLEUITests/ScreenshotTests.swift`), except `1-ride.png`: that one is from an iPhone 17 simulator, so it shows nobody's workout history and no connected trainer.
 
 ## Header asset
 `AppStore/header-3840x1646.png` (source `AppStore/header.svg`): the icon's velodrome as a full track, with one rider on the sprinters' line. No text, so nothing breaks when the store overlays its own.
