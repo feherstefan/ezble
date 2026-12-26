@@ -26,8 +26,8 @@ final class BrowserModel: NSObject {
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
     @ObservationIgnored private let downloads = DownloadHandler()
 
-    /// The page is suffer.online: Browse and Dev offer "Open in Ride".
-    var isRideSite: Bool { URL(string: address).map(AppMode.isAppURL) ?? false }
+    /// The page is Ride's website (suffer.online while none is picked): Browse and Dev offer "Open in Ride".
+    var isRideSite: Bool { URL(string: address).map((RideSiteStore.shared.site ?? .suffer).contains) ?? false }
 
     init(space: Space) {
         self.space = space
@@ -37,7 +37,7 @@ final class BrowserModel: NSObject {
         let tools = space == .dev ? DevTools() : nil
         devTools = tools
         bridge.devTools = tools
-        webView = WebViewFactory.make(bridge: bridge, appMode: false, devTools: tools)
+        webView = WebViewFactory.make(bridge: bridge, devTools: tools)
         tools?.webView = webView
         super.init()
         webView.navigationDelegate = self
@@ -236,21 +236,24 @@ struct BrowserView: View {
             .padding(.horizontal)
             .padding(.vertical, 10)
             // The browser's area colour: measurement ink at full strength, under the status bar too.
-            .background(Track.inkBand.ignoresSafeArea(edges: .top))
+            .background(Track.inkBand.ignoresSafeArea(edges: [.top, .horizontal]))
             .environment(\.colorScheme, .dark) // white controls and a light status bar on the ink band
 
             ProgressView(value: model.progress)
                 .progressViewStyle(.linear)
                 .tint(Track.cote)
-                .background(Track.inkBand)
                 .opacity(model.isLoading ? 1 : 0)
+                .background(Track.inkBand.ignoresSafeArea(edges: .horizontal)) // after the opacity: the band stays when the bar hides
 
             if model.isRideSite, let url = URL(string: model.address) {
-                RideBanner { onOpenInRide(url) }
+                RideBanner(site: RideSiteStore.shared.site ?? .suffer) { onOpenInRide(url) }
             }
 
             ZStack {
+                // Under the home indicator (and the side insets in landscape), so no bare strip shows there.
+                // The web view insets the page itself. `.container` only: the keyboard still shrinks it.
                 WebViewContainer(webView: model.webView)
+                    .ignoresSafeArea(.container, edges: [.bottom, .horizontal])
                 if let message = model.errorMessage {
                     ContentUnavailableView {
                         Label("Can't open page", systemImage: "wifi.exclamationmark")

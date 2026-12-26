@@ -151,6 +151,8 @@ final class WebBluetoothBridge: NSObject {
     /// The page pads itself with env(safe-area-inset-*) and asked to go edge to edge (FS-04).
     private(set) var edgeToEdge = false
 
+    /// Ride only: the website that may use Bluetooth. Pages elsewhere (a sign-in page) get none.
+    @ObservationIgnored var rideSite: RideSite?
     @ObservationIgnored weak var webView: WKWebView?
     /// Dev mode: every call, notification and native event is recorded for the tools drawer.
     @ObservationIgnored var devTools: DevTools?
@@ -892,6 +894,12 @@ extension WebBluetoothBridge: WKScriptMessageHandlerWithReply {
             return (nil, "TypeError: Malformed request.")
         }
         let origin = space.scope(site)
+
+        // Before every command: a page elsewhere must not hold a wake lock (a "workout") or share either.
+        if space == .ride, command != "log", command != "hello", !(URL(string: site).map { rideSite?.contains($0) ?? false } ?? false) {
+            Self.log("rejected \(command) from \(site): not Ride's website")
+            return (nil, "SecurityError: In Ride, only \(rideSite?.name ?? "the chosen website") can use Bluetooth and app features.")
+        }
 
         switch command {
         case "log":

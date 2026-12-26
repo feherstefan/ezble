@@ -12,7 +12,7 @@ Last updated: 7 December 2026
 
 EZ BLE keeps the following only on your device, so it works the way you left it:
 
-- **Settings:** which mode opens at launch, and whether Ride picture-in-picture is on.
+- **Settings:** which mode opens at launch, the website you chose for Ride, and whether Ride picture-in-picture is on.
 - **Bluetooth devices you allowed a site to use:** an opaque identifier, the device's name, and the services the site may reach. These let a site reconnect without asking again.
 - **Site permissions in Browse:** whether you allowed or blocked Bluetooth for a site.
 - **Virtual devices** you created in Dev mode.
@@ -22,7 +22,7 @@ Deleting the app deletes all of it. In the app, you can also forget a device (De
 
 ## Websites you open
 
-EZ BLE is a browser. Websites you open, including suffer.online in Ride mode, are run by their own owners. They collect what they choose, under their own privacy policies.
+EZ BLE is a browser. Websites you open, including the one you choose for Ride mode, are run by their own owners. They collect what they choose, under their own privacy policies.
 
 Each of the three modes keeps its own website data (cookies, logins, storage), which stays on your iPhone. EZ BLE never reads it or sends it anywhere.
 

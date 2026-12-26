@@ -47,7 +47,7 @@ Both are 1080p with captions. They're built in code from the app's design system
 |---|---|---|
 | **Browse** | Everyday browsing | Asks once per site: Allow, Allow once or Don't allow (change it in Settings) |
 | **Dev** | Building BLE devices and Web Bluetooth apps: the browser plus a tools drawer (Bluetooth inspector, Scanner, console, network, site), and Web Inspector in release builds | Allowed without asking |
-| **Ride** | suffer.online full screen | Allowed without asking |
+| **Ride** | One website you choose, full screen | Allowed without asking, for that website only |
 
 A new install opens on a chooser with the three modes; after that, EZ BLE opens in the mode set in **Settings → Open in**.
 
@@ -64,9 +64,10 @@ A new install opens on a chooser with the three modes; after that, EZ BLE opens 
 - Background Bluetooth: links stay up when you leave the app mid-workout. Events received in the background are held and delivered on return, keeping only the latest value per characteristic.
 - Screen Wake Lock (`navigator.wakeLock`) backed by the app, so the screen stays on during a workout.
 
-**Ride: suffer.online app mode**
+**Ride: one website in app mode**
+- The first time you open Ride, it asks which website to use. suffer.online is suggested; any HTTPS site works. Change it in **Settings → Ride → Website**.
 - Full screen and edge to edge, with no browser chrome. During a workout the home indicator hides and edge swipes are deferred, so a stray swipe can't end the ride.
-- Opening suffer.online in Browse or Dev shows an "Open in Ride" banner.
+- Opening that website in Browse or Dev shows an "Open in Ride" banner.
 - Sign-in pages, files, the share sheet and external links each open in the right native UI.
 - The page reloads itself if its web process crashes.
 
@@ -128,11 +129,11 @@ Apps signed with a free Apple ID stop launching after 7 days; rebuild to refresh
 
 Each log can be cleared or exported through the share sheet.
 
-**Settings.** Where EZ BLE opens, which sites may use Bluetooth in Browse (swipe a site to reset it), and Ride picture-in-picture.
+**Settings.** Where EZ BLE opens, which sites may use Bluetooth in Browse (swipe a site to reset it), the website Ride opens, and Ride picture-in-picture.
 
 **Pairing.** When a page asks for a device, EZ BLE shows a chooser. Live devices are listed first, then the ones you used most recently, then the strongest signals; rows never jump while you're choosing.
 
-**Ride.** suffer.online opens full screen. The round button that goes back to Browse is hidden while a workout runs (while the page holds a wake lock).
+**Ride.** The website you picked opens full screen. If it sends you to another site, for example to sign in, a bar at the top brings you back; that other site can't use Bluetooth. The round button that goes back to Browse is hidden while a workout runs (while the page holds a wake lock).
 
 **Ride PiP.** Start a workout, then go to the Home Screen: the card floats out on its own. Return to EZ BLE and it goes away.
 
@@ -303,7 +304,8 @@ Each has a README. You drive them by appending commands to a file, for example `
 | `EZBLE/DevTools.swift` | Dev's tools drawer: the Bluetooth inspector, console and network capture, site tools |
 | `EZBLE/Modes.swift` | The three modes, the mode controller, first-launch chooser, Settings, site permissions |
 | `EZBLE/BrowserView.swift` | The browser of Browse and Dev: address bar, ⋯ menu, device chooser UI |
-| `EZBLE/AppModeView.swift` | suffer.online app mode, web view factory, root view |
+| `EZBLE/RideSite.swift` | The website Ride opens: the setting and the screen that asks for it |
+| `EZBLE/AppModeView.swift` | Ride's app mode, web view factory, root view |
 | `EZBLE/WebBluetoothPolyfill.swift` | The injected JavaScript: `navigator.bluetooth`, `wakeLock`, `share`, `window.EZBLE` |
 | `EZBLE/WebBluetoothBridge.swift` | Message handler, per-site grants, device chooser model |
 | `EZBLE/BluetoothCore.swift` | CoreBluetooth: scanning, connections, GATT queue, timeouts, errors |

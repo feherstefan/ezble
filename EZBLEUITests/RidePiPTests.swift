@@ -4,7 +4,7 @@ import XCTest
 final class RidePiPTests: XCTestCase {
     func testLeavingMidRideStartsPiP() throws {
         let app = XCUIApplication()
-        app.launchArguments = ["-startMode", "ride", "-openAppModeAtLaunch", "<true/>", "-pip-demo", "-ridePiPEnabled", "<true/>"]
+        app.launchArguments = ["-startMode", "ride", "-rideSite", "https://suffer.online/", "-openAppModeAtLaunch", "<true/>", "-pip-demo", "-ridePiPEnabled", "<true/>"]
         app.launch()
         sleep(6) // page loads, demo telemetry goes live, card is enqueued
 

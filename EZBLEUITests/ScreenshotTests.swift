@@ -35,7 +35,7 @@ final class ScreenshotTests: XCTestCase {
     /// 1. Ride: suffer.online full screen.
     func test1Ride() {
         let app = XCUIApplication()
-        app.launchArguments = ["-startMode", "ride"]
+        app.launchArguments = ["-startMode", "ride", "-rideSite", "https://suffer.online/"]
         app.launch()
         sleep(12)
         shot("1-ride", app)
@@ -73,7 +73,7 @@ final class ScreenshotTests: XCTestCase {
     /// 3. Ride's picture-in-picture over another app (Calculator, so no personal Home Screen; synthetic ride data).
     func test3PiP() {
         let app = XCUIApplication()
-        app.launchArguments = ["-startMode", "ride", "-pip-demo", "-ridePiPEnabled", "<true/>"]
+        app.launchArguments = ["-startMode", "ride", "-rideSite", "https://suffer.online/", "-pip-demo", "-ridePiPEnabled", "<true/>"]
         app.launch()
         sleep(10)
         XCUIDevice.shared.press(.home)

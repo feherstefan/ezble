@@ -143,7 +143,8 @@ EZ BLE has three modes: Browse, Dev and Ride, picked from the ⋯ menu. The full
 - **Browse:** asks per site before Bluetooth (Allow, Allow once, Don't allow), managed in Settings. Dev and Ride don't ask.
 - **Web views:** each mode's web view is created on first use and released when you switch away, except Ride during a workout.
 - **Launch:** a first-launch chooser for new installs, then the default from Settings → Open in. Existing installs default to Ride, or to Browse if suffer.online at launch was turned off.
-- **suffer.online in Browse and Dev:** loads normally, with an "Open in Ride" banner.
+- **Ride's website:** chosen by the rider the first time Ride opens (suffer.online is a suggestion, not the default) and changed in Settings. People who already rode suffer.online keep it. Only that website gets Bluetooth in Ride.
+- **Ride's website in Browse and Dev:** loads normally, with an "Open in Ride" banner.
 - **Scope:** Ride PiP is Ride only; the Zwift Click V2 virtual remote is offered in every mode.
 - Leaving Ride (the round exit button) goes straight back to Browse.
 - [x] Verified on the iPhone 17 Pro with UI tests: the chooser, switching every way, Dev's Scanner, leaving Ride to Browse, Settings, the Browse prompt with Allow once (nothing saved), Ride still logged in with the trainer connected, Ride PiP, and the text-field crash regression.

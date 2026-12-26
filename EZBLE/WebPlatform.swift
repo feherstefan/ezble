@@ -6,13 +6,16 @@ import Observation
 
 // MARK: - Link routing (WEB-07, RUN-03)
 
-/// Where a link from suffer.online goes. The app-mode web view itself never leaves suffer.online.
+/// Where a link from Ride's website goes. The app-mode web view only leaves that site to sign in.
 enum LinkRoute: Equatable {
     case stay
     /// suffer.online/faq, /privacy, /terms: a sheet with a second web view.
     case legal(URL)
     /// Google or Strava OAuth (WEB-05, WEB-06).
     case signIn(URL, SignIn.Provider)
+    /// Another site opened in place by a website the rider picked: most often its login page, whose
+    /// provider EZ BLE can't know. Shown with a bar to get back, and without Bluetooth.
+    case offSite(URL)
     /// Strava, Instagram: their app through a universal link, else a Safari sheet.
     case otherApp(URL)
     case safari(URL)
@@ -25,11 +28,12 @@ enum LinkRouter {
 
     /// `workout`: during a workout nothing may take the rider out of the app, so everything web is a sheet.
     /// `linkActivated`: the rider tapped a link or it opens a new window, as opposed to the page navigating itself.
-    static func route(_ url: URL, workout: Bool, linkActivated: Bool) -> LinkRoute {
+    /// `newWindow`: target=_blank or window.open.
+    static func route(_ url: URL, site: RideSite, workout: Bool, linkActivated: Bool, newWindow: Bool = false) -> LinkRoute {
         guard let scheme = url.scheme?.lowercased() else { return .stay }
         guard scheme == "http" || scheme == "https" else { return .system(url) }
-        if AppMode.isAppURL(url) {
-            return linkActivated && isLegal(url) ? .legal(url) : .stay
+        if site.contains(url) {
+            return site.isSuffer && linkActivated && isLegal(url) ? .legal(url) : .stay
         }
         if let provider = SignIn.provider(for: url) { return .signIn(url, provider) }
         let host = url.host?.lowercased() ?? ""
@@ -37,6 +41,7 @@ enum LinkRouter {
         if !workout && (host == "strava.com" || host.hasSuffix(".strava.com") || host == "instagram.com" || host.hasSuffix(".instagram.com")) {
             return .otherApp(url)
         }
+        if !site.isSuffer && !workout && !newWindow { return .offSite(url) }
         return .safari(url)
     }
 
@@ -67,12 +72,12 @@ enum SignIn {
     /// What suffer.online expects back when sign-in is cancelled: its own state plus access_denied,
     /// so the page shows its message and unlocks the button.
     static func cancelURL(for authorizeURL: URL?) -> URL {
-        var components = URLComponents(url: AppMode.home, resolvingAgainstBaseURL: false)!
+        var components = URLComponents(url: AppMode.sufferHome, resolvingAgainstBaseURL: false)!
         let state = authorizeURL.flatMap { URLComponents(url: $0, resolvingAgainstBaseURL: false)?.queryItems }?
             .first { $0.name == "state" }?.value
         components.queryItems = (state.map { [URLQueryItem(name: "state", value: $0)] } ?? [])
             + [URLQueryItem(name: "error", value: "access_denied")]
-        return components.url ?? AppMode.home
+        return components.url ?? AppMode.sufferHome
     }
 
     /// WEB-09: an OAuth return URL (code + state) must never be loaded twice.
@@ -200,7 +205,7 @@ final class LegalPageModel: NSObject, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
         guard navigationAction.navigationType == .linkActivated, let url = navigationAction.request.url else { return .allow }
-        if AppMode.isAppURL(url) && !LinkRouter.isLegal(url) {
+        if AppMode.isSuffer(url) && !LinkRouter.isLegal(url) {
             onClose()
             return .cancel
         }

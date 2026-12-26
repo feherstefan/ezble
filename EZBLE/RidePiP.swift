@@ -259,7 +259,8 @@ enum RideCard {
         if !live {
             note = "No sensor data · check the trainer"
         } else if background {
-            note = t.target.map { "suffer.online paused · trainer holds \($0) W" } ?? "suffer.online paused · sensors live"
+            let page = RideSiteStore.shared.site?.name ?? "Page"
+            note = t.target.map { "\(page) paused · trainer holds \($0) W" } ?? "\(page) paused · sensors live"
         } else {
             note = "Sensors live"
         }
