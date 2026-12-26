@@ -5,14 +5,15 @@ import SafariServices
 import AuthenticationServices
 import Observation
 
-/// suffer.online's full-screen "app mode" (spec FS-01..09, RUN-01, RUN-03).
+/// The full-screen "app mode" behind Ride (spec FS-01..09, RUN-01, RUN-03), and what's particular to
+/// suffer.online, the site it was built with. RideSite says which website it shows.
 enum AppMode {
-    static let home = URL(string: "https://suffer.online/")!
-    static let hosts: Set<String> = ["suffer.online", "www.suffer.online"]
+    static let sufferHome = URL(string: "https://suffer.online/")!
+    private static let sufferHosts: Set<String> = ["suffer.online", "www.suffer.online"]
 
-    static func isAppURL(_ url: URL) -> Bool {
+    static func isSuffer(_ url: URL) -> Bool {
         guard url.scheme == "https", let host = url.host?.lowercased() else { return false }
-        return hosts.contains(host)
+        return sufferHosts.contains(host)
     }
 
     /// suffer.online's theme background (#181715 dark, #f6f3ec light), following the phone (FS-07).
@@ -69,7 +70,8 @@ extension WKWebView {
 /// Builds the app's web views with the Web Bluetooth shim installed.
 @MainActor
 enum WebViewFactory {
-    static func make(bridge: WebBluetoothBridge, appMode: Bool, devTools: DevTools? = nil) -> WKWebView {
+    static func make(bridge: WebBluetoothBridge, rideSite: RideSite? = nil, devTools: DevTools? = nil) -> WKWebView {
+        let appMode = rideSite != nil
         let config = WKWebViewConfiguration()
         config.websiteDataStore = bridge.space.dataStore // WEB-02: persistent, one per mode
         config.allowsInlineMediaPlayback = true
@@ -110,15 +112,18 @@ enum WebViewFactory {
         #endif
 
         if appMode {
-            // FS-01, FS-07, FS-09
-            webView.scrollView.contentInsetAdjustmentBehavior = .never
+            // FS-01, FS-09
             webView.scrollView.bounces = false
             webView.allowsLinkPreview = false
             webView.allowsBackForwardNavigationGestures = false
-            webView.isOpaque = false
-            webView.backgroundColor = AppMode.themeColor
-            webView.scrollView.backgroundColor = AppMode.themeColor
-            webView.underPageBackgroundColor = AppMode.themeColor
+            if rideSite?.isSuffer == true {
+                // FS-07: its theme colour all round. Other sites keep WebKit's own insets and colours.
+                webView.scrollView.contentInsetAdjustmentBehavior = .never
+                webView.isOpaque = false
+                webView.backgroundColor = AppMode.themeColor
+                webView.scrollView.backgroundColor = AppMode.themeColor
+                webView.underPageBackgroundColor = AppMode.themeColor
+            }
         } else {
             webView.allowsBackForwardNavigationGestures = true
         }
@@ -148,17 +153,26 @@ struct ExternalLink: Identifiable {
     var id: String { url.absoluteString }
 }
 
-/// The app-mode web view. It only ever shows suffer.online; anything else opens over it.
+/// The app-mode web view. It shows Ride's website and its sign-in pages; anything else opens over it.
 @MainActor @Observable
 final class AppModeModel: NSObject {
+    let site: RideSite
     let bridge: WebBluetoothBridge
     @ObservationIgnored let webView: WKWebView
 
+    /// What's painted above the page: suffer.online's theme, or the colour another site's page has.
+    private(set) var frameColor: UIColor
     var externalLink: ExternalLink?
     var legalLink: ExternalLink?
     var errorMessage: String?
-    /// Sign-in running inside this web view (until https callbacks are set up, see SignIn).
-    private(set) var signingIn: SignIn.Provider?
+    /// Another site showing inside this web view, with a bar to come back.
+    enum Away: Equatable {
+        /// Sign-in (until https callbacks are set up, see SignIn).
+        case signIn(SignIn.Provider)
+        case page(host: String)
+    }
+    private(set) var away: Away?
+    @ObservationIgnored private var observations: [NSKeyValueObservation] = []
     @ObservationIgnored private var signInURL: URL?
     @ObservationIgnored private var authSession: ASWebAuthenticationSession?
     @ObservationIgnored private let downloads = DownloadHandler()
@@ -166,11 +180,20 @@ final class AppModeModel: NSObject {
 
     private var workoutActive: Bool { bridge.wakeLocks > 0 }
 
-    override init() {
+    init(site: RideSite) {
+        self.site = site
         let bridge = WebBluetoothBridge(space: .ride)
+        bridge.rideSite = site
         self.bridge = bridge
-        webView = WebViewFactory.make(bridge: bridge, appMode: true)
+        webView = WebViewFactory.make(bridge: bridge, rideSite: site)
+        frameColor = site.isSuffer ? AppMode.themeColor : .systemBackground
         super.init()
+        if !site.isSuffer {
+            observations = [
+                webView.observe(\.themeColor) { [weak self] _, _ in MainActor.assumeIsolated { self?.updateFrameColor() } },
+                webView.observe(\.underPageBackgroundColor) { [weak self] _, _ in MainActor.assumeIsolated { self?.updateFrameColor() } },
+            ]
+        }
         webView.navigationDelegate = self
         webView.uiDelegate = self
         downloads.view = webView
@@ -180,14 +203,18 @@ final class AppModeModel: NSObject {
         }
     }
 
-    /// Loads suffer.online the first time, or a specific suffer.online page handed over from the browser.
+    private func updateFrameColor() {
+        frameColor = webView.themeColor ?? webView.underPageBackgroundColor ?? .systemBackground
+    }
+
+    /// Loads the site the first time, or a specific page of it handed over from the browser.
     func start(at url: URL? = nil) {
-        if let url, AppMode.isAppURL(url) {
+        if let url, site.contains(url) {
             started = true
             load(url)
         } else if !started {
             started = true
-            load(AppMode.home) // WEB-01, WEB-09: always the root, never a saved OAuth return URL
+            load(site.home) // WEB-01, WEB-09: always the start page, never a saved OAuth return URL
         }
     }
 
@@ -198,7 +225,7 @@ final class AppModeModel: NSObject {
 
     func reload() {
         errorMessage = nil
-        if webView.url == nil { load(AppMode.home) } else { webView.reload() }
+        if webView.url == nil { load(site.home) } else { webView.reload() }
     }
 
     private func load(_ url: URL) {
@@ -215,6 +242,9 @@ final class AppModeModel: NSObject {
             legalLink = ExternalLink(url: url)
         case .signIn(let url, let provider):
             startSignIn(url, provider)
+        case .offSite(let url):
+            away = .page(host: url.host ?? "")
+            load(url)
         case .otherApp(let url):
             Task {
                 let opened = await UIApplication.shared.open(url, options: [.universalLinksOnly: true])
@@ -229,13 +259,16 @@ final class AppModeModel: NSObject {
 
     // MARK: Sign-in (WEB-05, WEB-06)
 
+    /// https callbacks are registered for suffer.online only.
+    private var systemSignIn: Bool { SignIn.httpsCallbacksReady && site.isSuffer }
+
     /// With https callbacks: ASWebAuthenticationSession (Google blocks OAuth in web views), reusing the
     /// Safari login, and the result loads back into this web view so the page's sessionStorage state matches.
     /// Without: the provider's page loads right here, with a native Cancel bar (no browser chrome to go back).
     private func startSignIn(_ url: URL, _ provider: SignIn.Provider) {
         signInURL = url
-        guard SignIn.httpsCallbacksReady else {
-            signingIn = provider
+        guard systemSignIn else {
+            away = .signIn(provider)
             webView.load(URLRequest(url: url))
             return
         }
@@ -255,13 +288,14 @@ final class AppModeModel: NSObject {
     }
 
     #if DEBUG
-    func setDemoSignIn(_ on: Bool) { signingIn = on ? .strava : nil }
+    func setDemoSignIn(_ on: Bool) { away = on ? .signIn(.strava) : nil }
     func setDemoError(_ on: Bool) { errorMessage = on ? "The Internet connection appears to be offline." : nil }
     #endif
 
-    func cancelSignIn() {
-        signingIn = nil
-        load(SignIn.cancelURL(for: signInURL))
+    /// The bar's button: back to the site from a sign-in or another site's page.
+    func comeBack() {
+        away = nil
+        load(site.isSuffer ? SignIn.cancelURL(for: signInURL) : site.home)
     }
 }
 
@@ -279,16 +313,25 @@ extension AppModeModel: WKNavigationDelegate, WKUIDelegate {
         case "about", "blob", "data": return .allow
         default: break
         }
-        if signingIn != nil {
-            // In-view sign-in: the provider's pages and redirects load here until we're back on suffer.online.
-            if AppMode.isAppURL(url) { signingIn = nil }
+        if let away {
+            // The provider's pages and redirects load here until we're back on the site.
+            if site.contains(url) {
+                self.away = nil
+            } else if case .page = away {
+                self.away = .page(host: url.host ?? "")
+            }
             return .allow
         }
-        let route = LinkRouter.route(url, workout: workoutActive, linkActivated: navigationAction.navigationType == .linkActivated)
+        let route = LinkRouter.route(url, site: site, workout: workoutActive, linkActivated: navigationAction.navigationType == .linkActivated)
         if route == .stay { return .allow }
-        if case .signIn(_, let provider) = route, !SignIn.httpsCallbacksReady {
+        // Allowed as they are, not loaded again: a login can be a POST.
+        if case .signIn(_, let provider) = route, !systemSignIn {
             signInURL = url
-            signingIn = provider
+            away = .signIn(provider)
+            return .allow
+        }
+        if case .offSite(let url) = route {
+            away = .page(host: url.host ?? "")
             return .allow
         }
         open(route)
@@ -307,12 +350,13 @@ extension AppModeModel: WKNavigationDelegate, WKUIDelegate {
         download.delegate = downloads
     }
 
-    /// RUN-04: the page's process died (often memory). Reload the same page right away; suffer.online
+    /// RUN-04: the page's process died (often memory). Reload the same page right away: suffer.online
     /// offers "Carry on" from its journal and reconnects its devices through getDevices().
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         BluetoothCore.shared.log("webcontent.terminated", ["url": webView.url?.absoluteString ?? ""])
         bridge.pageWillChange()
-        let target = webView.url.flatMap { AppMode.isAppURL($0) && !SignIn.isOAuthReturn($0) ? $0 : nil } ?? AppMode.home
+        let target = webView.url.flatMap { site.contains($0) && !SignIn.isOAuthReturn($0) ? $0 : nil } ?? site.home
+        away = nil
         load(target)
     }
 
@@ -351,7 +395,7 @@ extension AppModeModel: WKNavigationDelegate, WKUIDelegate {
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
         if let url = navigationAction.request.url {
-            let route = LinkRouter.route(url, workout: workoutActive, linkActivated: true)
+            let route = LinkRouter.route(url, site: site, workout: workoutActive, linkActivated: true, newWindow: true)
             if route == .stay { webView.load(navigationAction.request) } else { open(route) }
         }
         return nil
@@ -371,39 +415,63 @@ extension AppModeModel: WKNavigationDelegate, WKUIDelegate {
 struct AppModeView: View {
     let model: AppModeModel
     let workoutActive: Bool
+    let onChangeSite: () -> Void
     let onExit: () -> Void
+
+    /// Another site's page also runs under the home indicator, where WebKit insets it. The top stays
+    /// below the Dynamic Island, in the page's own colour.
+    private var pageEdges: Edge.Set {
+        if model.bridge.edgeToEdge { return .all }
+        return model.site.isSuffer ? [] : [.bottom, .horizontal]
+    }
 
     var body: some View {
         ZStack {
-            Color(uiColor: AppMode.themeColor).ignoresSafeArea()
+            Color(uiColor: model.frameColor).ignoresSafeArea()
 
             // Ride PiP's source layer, under the page: the card floats out from here when you leave mid-ride.
-            RidePiPHost().ignoresSafeArea()
+            // Inside the safe area, where the page covers it: its ink ground would paint the edges.
+            RidePiPHost()
 
-            // FS-04: inside the safe area, edges painted in the theme colour, until the page
-            // says it pads itself (EZBLE.setEdgeToEdge(true)); then edge to edge.
-            WebViewContainer(webView: model.webView)
-                .ignoresSafeArea(.container, edges: model.bridge.edgeToEdge ? .all : [])
-
-            if let message = model.errorMessage {
-                ContentUnavailableView {
-                    Label("Can't reach suffer.online", systemImage: "wifi.exclamationmark")
-                } description: {
-                    Text(message)
-                } actions: {
-                    Button("Try again") { model.reload() }
-                        .buttonStyle(.borderedProminent)
+            VStack(spacing: 0) {
+                // Above the page, not over it: a sign-in page keeps its own header.
+                switch model.away {
+                case .signIn(let provider):
+                    AwayBar(title: "Signing in with \(provider.rawValue)", symbol: "person.badge.key", button: "Cancel", onBack: model.comeBack)
+                case .page(let host):
+                    AwayBar(title: host, symbol: "globe", button: "Back to \(model.site.name)", onBack: model.comeBack)
+                case nil:
+                    EmptyView()
                 }
-                .background(Color(uiColor: AppMode.themeColor))
+
+                ZStack {
+                    // FS-04: inside the safe area, edges painted in the theme colour, until the page
+                    // says it pads itself (EZBLE.setEdgeToEdge(true)); then edge to edge.
+                    WebViewContainer(webView: model.webView)
+                        .ignoresSafeArea(.container, edges: pageEdges)
+
+                    if let message = model.errorMessage {
+                        ContentUnavailableView {
+                            Label("Can't reach \(model.away == nil ? model.site.name : "this page")", systemImage: "wifi.exclamationmark")
+                        } description: {
+                            Text(message)
+                        } actions: {
+                            Button("Try again") { model.reload() }
+                                .buttonStyle(.borderedProminent)
+                            if model.away == nil {
+                                Button("Change website", action: onChangeSite)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(Color(uiColor: model.site.isSuffer ? AppMode.themeColor : .systemBackground)
+                            .ignoresSafeArea(edges: model.away == nil ? .all : [.bottom, .horizontal]))
+                    }
+                }
             }
 
             // Leaving app mode is deliberate and never available mid-workout.
-            if !workoutActive && model.signingIn == nil {
+            if !workoutActive && model.away == nil {
                 ExitButton(action: onExit)
-            }
-
-            if let provider = model.signingIn {
-                SignInBar(provider: provider, onCancel: model.cancelSignIn)
             }
 
             // RUN-08: Cmd+. sends Escape to the page (keyboards without an Esc key).
@@ -438,28 +506,30 @@ struct AppModeView: View {
     }
 }
 
-/// Shown while a provider's sign-in page is inside app mode: there's no browser chrome to go back with.
-struct SignInBar: View {
-    let provider: SignIn.Provider
-    let onCancel: () -> Void
+/// Shown while another site (a sign-in page) is inside app mode: there's no browser chrome to go back with.
+struct AwayBar: View {
+    let title: String
+    let symbol: String
+    let button: String
+    let onBack: () -> Void
 
     var body: some View {
-        VStack {
-            HStack {
-                Label("Signing in with \(provider.rawValue)", systemImage: "person.badge.key")
-                    .font(.lapBoard(.subheadline))
-                Spacer()
-                Button("Cancel", action: onCancel)
-                    .buttonStyle(.borderedProminent)
-                    .tint(.white)
-                    .foregroundStyle(Track.bandInk)
-            }
-            .foregroundStyle(Track.bandInk)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(Track.cote.ignoresSafeArea(edges: .top)) // flat côte d'azur band
+        HStack {
+            Label(title, systemImage: symbol)
+                .font(.lapBoard(.subheadline))
+                .lineLimit(1)
+                .truncationMode(.head) // the end of a host name says whose it is
             Spacer()
+            Button(button, action: onBack)
+                .lineLimit(1)
+                .buttonStyle(.borderedProminent)
+                .tint(.white)
+                .foregroundStyle(Track.bandInk)
         }
+        .foregroundStyle(Track.bandInk)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(Track.cote.ignoresSafeArea(edges: [.top, .horizontal])) // flat côte d'azur band
     }
 }
 
@@ -552,7 +622,8 @@ struct RootView: View {
     @State private var lifecycle: BackgroundCoordinator?
     @State private var showSettings = false
 
-    private var inRide: Bool { modes.current == .ride }
+    /// Ride with its website on screen (not the screen that asks for one).
+    private var inRide: Bool { modes.current == .ride && modes.ride != nil && !modes.changingRideSite }
     /// FS-03: a held wake lock means a workout is running.
     private var workoutActive: Bool { inRide && (modes.ride?.bridge.wakeLocks ?? 0) > 0 }
     /// FS-05: keep the screen on while the visible page holds a wake lock.
@@ -569,11 +640,18 @@ struct RootView: View {
             case .dev:
                 if let model = modes.dev { browser(model) }
             case .ride:
-                if let model = modes.ride {
+                if let model = modes.ride, !modes.changingRideSite {
                     // Leaving Ride goes straight back to Browse; the ⋯ menu there switches to anything else.
-                    AppModeView(model: model, workoutActive: workoutActive) { select(.browse) }
+                    AppModeView(model: model, workoutActive: workoutActive, onChangeSite: modes.changeRideSite) { select(.browse) }
                         .transition(.move(edge: .bottom))
                         .zIndex(1)
+                } else if modes.ride != nil || RideSiteStore.shared.site == nil {
+                    RideSiteChooserView(current: RideSiteStore.shared.site) { site in
+                        withAnimation(.easeInOut(duration: 0.25)) { modes.setRideSite(site) }
+                    } onCancel: {
+                        withAnimation(.easeInOut(duration: 0.25)) { modes.cancelRideSite() }
+                    }
+                    .transition(.opacity)
                 }
             }
         }
@@ -642,7 +720,7 @@ struct RootView: View {
             DesignDemo.snapshot("chooser-empty-\(suffix)")
             browser.bridge.hideDemoChooser()
             try? await Task.sleep(for: .seconds(1))
-            select(.ride)
+            select(.ride, url: AppMode.sufferHome)
             guard let app = modes.ride else { continue }
             app.setDemoSignIn(true)
             try? await Task.sleep(for: .seconds(3))

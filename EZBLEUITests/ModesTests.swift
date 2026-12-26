@@ -22,9 +22,52 @@ final class ModesTests: XCTestCase {
         shot(app, "dev")
     }
 
+    /// The first time Ride opens, it asks which website to use; suffer.online is only a suggestion.
+    func testFirstRideAsksForTheWebsite() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-startMode", "browse", "-noRideSite"]
+        app.launch()
+        XCTAssertTrue(app.buttons["More"].waitForExistence(timeout: 10))
+        app.buttons["More"].tap()
+        app.buttons["Ride"].tap()
+
+        let question = app.staticTexts["Which website do you want to ride with?"]
+        XCTAssertTrue(question.waitForExistence(timeout: 10), "Ride opened without asking for a website")
+        XCTAssertFalse(app.buttons["Leave Ride"].exists, "A website opened before one was picked")
+        shot(app, "ride-site")
+
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(app.buttons["More"].waitForExistence(timeout: 10), "Cancel didn't go back to Browse")
+        app.buttons["More"].tap()
+        app.buttons["Ride"].tap()
+
+        let field = app.textFields["Website address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "Ride should ask again after Cancel")
+        field.tap()
+        field.typeText("not a site\n")
+        XCTAssertTrue(app.staticTexts["Enter a website address, like example.com."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard should stay up to fix the address")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 10) + "example.com\n")
+        XCTAssertTrue(app.buttons["Leave Ride"].waitForExistence(timeout: 15), "The picked website didn't open")
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 10))
+        shot(app, "ride-example")
+
+        app.buttons["Leave Ride"].tap()
+        XCTAssertTrue(app.buttons["More"].waitForExistence(timeout: 10))
+        app.buttons["More"].tap()
+        app.buttons["Settings"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Website' AND label CONTAINS 'example.com'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Settings doesn't show Ride's website")
+        row.tap()
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'suffer.online'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Website' AND label CONTAINS 'suffer.online'"))
+            .firstMatch.waitForExistence(timeout: 5), "Settings didn't take the new website")
+        shot(app, "settings-site")
+    }
+
     func testSwitchingModesFromTheMenu() {
         let app = XCUIApplication()
-        app.launchArguments = ["-startMode", "browse"]
+        app.launchArguments = ["-startMode", "browse", "-rideSite", "https://suffer.online/"]
         app.launch()
         let more = app.buttons["More"]
         XCTAssertTrue(more.waitForExistence(timeout: 10))

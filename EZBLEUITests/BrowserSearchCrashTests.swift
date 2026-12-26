@@ -40,10 +40,6 @@ final class BrowserSearchCrashTests: XCTestCase {
             return
         }
         print("FIELD \(field.debugDescription)")
-        for (i, f) in web.descendants(matching: .any).allElementsBoundByIndex.enumerated()
-            where [.searchField, .textField, .textView].contains(f.elementType) {
-            print("CANDIDATE \(i) type=\(f.elementType.rawValue) frame=\(f.frame) hittable=\(f.isHittable) label=\(f.label) placeholder=\(f.placeholderValue ?? "")")
-        }
         // Tap the page's search box until the keyboard is up, type, dismiss; repeat. The crash was intermittent.
         for attempt in 1...5 {
             print("STEP tap-page-search \(attempt)")

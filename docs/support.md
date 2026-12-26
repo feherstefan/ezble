@@ -21,7 +21,7 @@ EZ BLE is a web browser for iPhone with Web Bluetooth, so websites can connect t
 
 **Which mode should I use?**
 - **Browse:** everyday browsing.
-- **Ride:** suffer.online full screen, for workouts.
+- **Ride:** one website full screen, for workouts. You choose it the first time you open Ride, and can change it in ⋯ → Settings → Ride → Website.
 - **Dev:** tools for people building Bluetooth devices or Web Bluetooth apps.
 
 Switch anytime from the ⋯ menu.

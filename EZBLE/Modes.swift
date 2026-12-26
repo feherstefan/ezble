@@ -5,7 +5,7 @@ import Observation
 /// EZ BLE's three modes, picked from the ⋯ menu.
 /// - Browse: everyday browsing; a site asks before it uses Bluetooth.
 /// - Dev: the browser for people building BLE devices and Web Bluetooth apps, with the Scanner.
-/// - Ride: suffer.online full screen.
+/// - Ride: the website the rider picked, full screen.
 /// Each mode keeps its own website data and its own saved Bluetooth devices.
 enum Space: String, CaseIterable, Identifiable, Codable {
     case browse, dev, ride
@@ -31,7 +31,7 @@ enum Space: String, CaseIterable, Identifiable, Codable {
         switch self {
         case .browse: "A browser with Web Bluetooth. Sites ask before they use your Bluetooth devices."
         case .dev: "The browser plus Bluetooth tools for building devices and Web Bluetooth apps."
-        case .ride: "suffer.online full screen, for indoor rides with your trainer."
+        case .ride: "One website full screen, for indoor rides with your trainer. You pick the website."
         }
     }
 
@@ -66,9 +66,12 @@ final class ModeController {
     private(set) var browse: BrowserModel?
     private(set) var dev: BrowserModel?
     private(set) var ride: AppModeModel?
+    /// Ride is asking for another website, over the one it has (that one can't be reached).
+    private(set) var changingRideSite = false
 
     init() {
         current = Self.launchMode()
+        RideSiteStore.shared.keepExistingRider() // after launchMode(), which settles older installs' default
     }
 
     /// `-startMode browse|dev|ride` (tests), else the saved default, else what this install did before
@@ -106,18 +109,42 @@ final class ModeController {
         show(space)
     }
 
-    /// Switches mode. `url` opens a specific suffer.online page in Ride ("Open in Ride").
+    /// Switches mode. `url` opens a specific page of Ride's website ("Open in Ride"). Without a website
+    /// yet, Ride has no web view and RootView asks for one.
     func show(_ space: Space, url: URL? = nil) {
         if let leaving = current, leaving != space { release(leaving) }
         current = space
+        changingRideSite = false
         switch space {
         case .browse: if browse == nil { browse = BrowserModel(space: .browse) }
         case .dev: if dev == nil { dev = BrowserModel(space: .dev) }
         case .ride:
-            if ride == nil { ride = AppModeModel() }
+            let store = RideSiteStore.shared
+            // "Open in Ride" on suffer.online is a choice of website too.
+            if store.site == nil, let url, RideSite.suffer.contains(url) { store.site = .suffer }
+            guard let site = store.site else { return }
+            if ride == nil { ride = AppModeModel(site: site) }
             ride?.start(at: url)
             ride?.focus()
         }
+    }
+
+    /// The rider picked Ride's website: on its first screen, or in Settings.
+    func setRideSite(_ site: RideSite) {
+        changingRideSite = false
+        if RideSiteStore.shared.site != site {
+            RideSiteStore.shared.site = site
+            ride?.bridge.pageWillChange()
+            ride = nil
+        }
+        if current == .ride { show(.ride) }
+    }
+
+    func changeRideSite() { changingRideSite = true }
+
+    /// Leaves the website screen: back to the page Ride has, else to Browse.
+    func cancelRideSite() {
+        if ride == nil { show(.browse) } else { changingRideSite = false }
     }
 
     /// Creates the current mode's web view once the scene exists.
@@ -286,6 +313,7 @@ struct SettingsView: View {
     let onDone: () -> Void
     @AppStorage(RidePiP.enabledKey) private var ridePiP = true
     @State private var openIn: Space = .browse
+    @State private var pickingSite = false
     private var permissions: SitePermissions { .shared }
 
     var body: some View {
@@ -323,13 +351,36 @@ struct SettingsView: View {
                     Text("Swipe a site to reset it, so it asks again. Dev and Ride don't ask.")
                 }
 
-                Section("Ride") {
+                Section {
+                    Button { pickingSite = true } label: {
+                        LabeledContent("Website") {
+                            HStack(spacing: 6) {
+                                Text(RideSiteStore.shared.site?.name ?? "Not chosen")
+                                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(modes.rideWorkoutActive)
                     Toggle("Ride picture-in-picture", isOn: $ridePiP)
+                } header: {
+                    Text("Ride")
+                } footer: {
+                    if modes.rideWorkoutActive { Text("Finish your workout to change the website.") }
                 }
 
                 Section {
                     LabeledContent("Version", value: WebBluetoothBridge.appVersion)
                 }
+            }
+            .navigationDestination(isPresented: $pickingSite) {
+                RideSiteForm(current: RideSiteStore.shared.site) { site in
+                    modes.setRideSite(site)
+                    pickingSite = false
+                }
+                .navigationTitle("Ride website")
+                .navigationBarTitleDisplayMode(.inline)
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -342,14 +393,15 @@ struct SettingsView: View {
     }
 }
 
-/// A banner over Browse or Dev while the page is suffer.online: Ride is the place to ride it.
+/// A banner over Browse or Dev while the page is Ride's website: Ride is the place to ride it.
 struct RideBanner: View {
+    let site: RideSite
     let onOpen: () -> Void
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "bicycle")
-            Text("Riding? suffer.online works best in Ride mode.")
+            Text("Riding? \(site.name) works best in Ride mode.")
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Button("Open in Ride", action: onOpen)
@@ -360,6 +412,6 @@ struct RideBanner: View {
         .foregroundStyle(Track.bandInk)
         .padding(.horizontal)
         .padding(.vertical, 8)
-        .background(Track.cote)
+        .background(Track.cote.ignoresSafeArea(edges: .horizontal))
     }
 }
